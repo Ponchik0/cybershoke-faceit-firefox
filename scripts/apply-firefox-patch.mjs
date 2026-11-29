@@ -160,21 +160,35 @@ function ensureContentScripts(list = []) {
 function patchFaceitLevelColors() {
   const full = path.join(ROOT, "content-scripts/faceit.js");
   if (!fs.existsSync(full)) return false;
-  const text = fs.readFileSync(full, "utf8");
-  if (text.includes("_csxApplyLvl")) return false;
+  let text = fs.readFileSync(full, "utf8");
+  let changed = false;
 
-  const target =
-    "var ui={...si},di=new Set,fi=!1;function pi(e,t){let n=li(e,t),r=n.version!==ui[e].version;return ui[e]=n,r}function M(e){return ui[e]}async function mi(){let e=await l.storage.local.get(ii.map(ci));for(let t of ii)pi(t,e[ci(t)]);return ui}function hi(e,t){if(t===`local`)for(let t of ii){let n=e[ci(t)];if(n&&pi(t,n.newValue)){ai.debug(`config \"${t}\" updated to v${ui[t].version}`);for(let e of di)e(t)}}}";
+  if (!text.includes("_csxApplyLvl")) {
+    const target =
+      "var ui={...si},di=new Set,fi=!1;function pi(e,t){let n=li(e,t),r=n.version!==ui[e].version;return ui[e]=n,r}function M(e){return ui[e]}async function mi(){let e=await l.storage.local.get(ii.map(ci));for(let t of ii)pi(t,e[ci(t)]);return ui}function hi(e,t){if(t===`local`)for(let t of ii){let n=e[ci(t)];if(n&&pi(t,n.newValue)){ai.debug(`config \"${t}\" updated to v${ui[t].version}`);for(let e of di)e(t)}}}";
 
-  const replacement =
-    "var ui={...si},di=new Set,fi=!1,_csxLvl=null;function _csxApplyLvl(e){if(!e||!_csxLvl||_csxLvl.enabled!==!0||!_csxLvl.colors)return e;return{...e,levels:e.levels.map(t=>{let n=_csxLvl.colors[t.level];return typeof n==`string`&&/^#[0-9a-f]{6}$/i.test(n.trim())?{...t,color:n.trim(),colorEnd:n.trim(),glow:t.glow??(t.level>=14?3:0)}:t})}}function pi(e,t){let n=li(e,t),r=n.version!==ui[e].version;return ui[e]=n,r}function M(e){return e===`levels`?_csxApplyLvl(ui[e]):ui[e]}async function mi(){let e=await l.storage.local.get([...ii.map(ci),`csxLevelColors`]);_csxLvl=e.csxLevelColors||null;for(let t of ii)pi(t,e[ci(t)]);return ui}function hi(e,t){if(t===`local`){if(e.csxLevelColors){_csxLvl=e.csxLevelColors.newValue||null;for(let e of di)e(`levels`)}for(let t of ii){let n=e[ci(t)];if(n&&pi(t,n.newValue)){ai.debug(`config \"${t}\" updated to v${ui[t].version}`);for(let e of di)e(t)}}}}";
+    const replacement =
+      "var ui={...si},di=new Set,fi=!1,_csxLvl=null;function _csxApplyLvl(e){if(!e||!_csxLvl||_csxLvl.enabled!==!0||!_csxLvl.colors)return e;return{...e,levels:e.levels.map(t=>{let n=_csxLvl.colors[t.level];return typeof n==`string`&&/^#[0-9a-f]{6}$/i.test(n.trim())?{...t,color:n.trim(),colorEnd:n.trim(),glow:t.glow??(t.level>=14?3:0)}:t})}}function pi(e,t){let n=li(e,t),r=n.version!==ui[e].version;return ui[e]=n,r}function M(e){return e===`levels`?_csxApplyLvl(ui[e]):ui[e]}async function mi(){let e=await l.storage.local.get([...ii.map(ci),`csxLevelColors`]);_csxLvl=e.csxLevelColors||null;for(let t of ii)pi(t,e[ci(t)]);return ui}function hi(e,t){if(t===`local`){if(e.csxLevelColors){_csxLvl=e.csxLevelColors.newValue||null;for(let e of di)e(`levels`)}for(let t of ii){let n=e[ci(t)];if(n&&pi(t,n.newValue)){ai.debug(`config \"${t}\" updated to v${ui[t].version}`);for(let e of di)e(t)}}}}";
 
-  if (!text.includes(target)) {
-    throw new Error("patchFaceitLevelColors: target snippet not found in content-scripts/faceit.js");
+    if (!text.includes(target)) {
+      throw new Error("patchFaceitLevelColors: target snippet not found in content-scripts/faceit.js");
+    }
+    text = text.replace(target, replacement);
+    changed = true;
   }
 
-  fs.writeFileSync(full, text.replace(target, replacement), "utf8");
-  return true;
+  const fkTarget = "function Fk(e,t=ns){if(!b(e))return null;let n=ss(e,t);return n>10?n:null}";
+  const fkReplacement =
+    "function Fk(e,t=ns){if(!b(e))return null;let n=ss(e,t);return(_csxLvl&&_csxLvl.enabled===!0)||n>10?n:null}";
+  if (text.includes(fkTarget)) {
+    text = text.replace(fkTarget, fkReplacement);
+    changed = true;
+  }
+
+  if (changed) {
+    fs.writeFileSync(full, text, "utf8");
+  }
+  return changed;
 }
 
 function patchFaceitBackgroundAuto() {
