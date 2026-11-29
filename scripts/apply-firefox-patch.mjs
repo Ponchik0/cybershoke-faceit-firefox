@@ -225,6 +225,60 @@ function patchFaceitKdaAvg() {
   return changed;
 }
 
+function patchFaceitRecentElo() {
+  const full = path.join(ROOT, "content-scripts/faceit.js");
+  if (!fs.existsSync(full)) return false;
+  let text = fs.readFileSync(full, "utf8");
+  if (text.includes("eloDelta:b(d)?Math.round(d):null")) return false;
+
+  const targetCss1 =
+    ".qz5iws9{color:var(--qi0qt50);letter-spacing:.05em;text-transform:uppercase;grid-template-columns:62px 20px 44px minmax(0,1fr);gap:8px;";
+  const replCss1 =
+    ".qz5iws9{color:var(--qi0qt50);letter-spacing:.05em;text-transform:uppercase;grid-template-columns:56px 56px 42px minmax(0,1fr);gap:6px;";
+
+  const targetCss2 =
+    "border-radius:6px;grid-template-columns:62px 20px 44px minmax(0,1fr);align-items:center;gap:8px;";
+  const replCss2 =
+    "border-radius:6px;grid-template-columns:56px 56px 42px minmax(0,1fr);align-items:center;gap:6px;";
+
+  const targetXc =
+    "let e=WC(n,[`endTime`,`end_time`]),i=x(WC(n,[`teamScore`,`team_score`]),NaN),a=x(WC(n,[`opponentTeamScore`,`opponent_team_score`]),NaN),o=C(n.map);r.push({matchId:C(WC(n,[`matchId`,`match_id`])),endTime:typeof e==`string`?Date.parse(e)||0:Math.max(0,x(e)),win:w(WC(n,[`win`,`result`])),score:b(i)&&b(a)&&i>=0&&a>=0?`${Math.round(i)}:${Math.round(a)}`:``,kills:Math.max(0,x(n.kills)),deaths:Math.max(0,x(n.deaths)),assists:Math.max(0,x(n.assists)),mapId:o,mapName:o.length>0?GC(o,t):``})";
+  const replXc =
+    "let e=WC(n,[`endTime`,`end_time`]),i=x(WC(n,[`teamScore`,`team_score`]),NaN),a=x(WC(n,[`opponentTeamScore`,`opponent_team_score`]),NaN),o=C(n.map),d=x(WC(n,[`eloDelta`,`elo_delta`]),NaN);r.push({matchId:C(WC(n,[`matchId`,`match_id`])),endTime:typeof e==`string`?Date.parse(e)||0:Math.max(0,x(e)),win:w(WC(n,[`win`,`result`])),score:b(i)&&b(a)&&i>=0&&a>=0?`${Math.round(i)}:${Math.round(a)}`:``,kills:Math.max(0,x(n.kills)),deaths:Math.max(0,x(n.deaths)),assists:Math.max(0,x(n.assists)),mapId:o,mapName:o.length>0?GC(o,t):``,eloDelta:b(d)?Math.round(d):null})";
+
+  const targetTt =
+    "function TT({href:e,time:t,win:n,score:r,end:i,photo:a}){let{date:o,time:s}=wT(t),c=n===null?CT.none:n?CT.win:CT.lose,l=(0,U.jsxs)(U.Fragment,{children:[a?(0,U.jsx)(`span`,{className:`qjnpqj4`,style:{backgroundImage:`url(\"${a}\")`},\"aria-hidden\":`true`}):null,(0,U.jsxs)(`span`,{className:`qqaepsw`,children:[o,(0,U.jsx)(`span`,{className:`qli0tis`,children:s})]}),(0,U.jsx)(`span`,{className:`qzpf8zz`,children:n===null?`-`:V(n?`encounters.win`:`encounters.loss`)}),(0,U.jsx)(`b`,{className:`qk9yww0`,children:r||`-`}),(0,U.jsx)(`span`,{className:`qv36sc1`,children:i})]})";
+  const replTt =
+    "function TT({href:e,time:t,win:n,score:r,end:i,photo:a,eloDelta:d}){let{date:o,time:s}=wT(t),c=n===null?CT.none:n?CT.win:CT.lose,u=b(d)?(0,U.jsx)(`span`,{style:{fontSize:`11px`,fontWeight:700,fontVariantNumeric:`tabular-nums`,color:d>0?`#4ade80`:d<0?`#f87171`:`var(--qi0qt50)`},children:d>0?`+${d}`:String(d)}):null,l=(0,U.jsxs)(U.Fragment,{children:[a?(0,U.jsx)(`span`,{className:`qjnpqj4`,style:{backgroundImage:`url(\"${a}\")`},\"aria-hidden\":`true`}):null,(0,U.jsxs)(`span`,{className:`qqaepsw`,children:[o,(0,U.jsx)(`span`,{className:`qli0tis`,children:s})]}),(0,U.jsxs)(`span`,{style:{display:`inline-flex`,alignItems:`center`,gap:`4px`,whiteSpace:`nowrap`},children:[(0,U.jsx)(`span`,{className:`qzpf8zz`,style:{flexShrink:0},children:n===null?`-`:V(n?`encounters.win`:`encounters.loss`)}),u]}),(0,U.jsx)(`b`,{className:`qk9yww0`,children:r||`-`}),(0,U.jsx)(`span`,{className:`qv36sc1`,children:i})]})";
+
+  const targetQt =
+    "t.matches.map((e,t)=>(0,U.jsx)(TT,{href:e.matchId?UT(n,e.matchId):null,time:e.endTime,win:e.win,score:e.score,photo:hc(e.mapId),";
+  const replQt =
+    "t.matches.map((e,t)=>(0,U.jsx)(TT,{href:e.matchId?UT(n,e.matchId):null,time:e.endTime,win:e.win,score:e.score,eloDelta:e.eloDelta,photo:hc(e.mapId),";
+
+  for (const [label, pat] of [
+    ["css1", targetCss1],
+    ["css2", targetCss2],
+    ["xc", targetXc],
+    ["tt", targetTt],
+    ["qt", targetQt]
+  ]) {
+    if (!text.includes(pat)) {
+      throw new Error(`patchFaceitRecentElo: ${label} snippet not found`);
+    }
+  }
+
+  text = text
+    .replace(targetCss1, replCss1)
+    .replace(targetCss2, replCss2)
+    .replace(targetXc, replXc)
+    .replace(targetTt, replTt)
+    .replace(targetQt, replQt);
+
+  fs.writeFileSync(full, text, "utf8");
+  return true;
+}
+
 function patchFaceitBackgroundAuto() {
   const full = path.join(ROOT, "content-scripts/faceit.js");
   if (!fs.existsSync(full)) return false;
@@ -303,6 +357,7 @@ export function applyFirefoxPatch() {
   const faceitLevelsPatched = patchFaceitLevelColors();
   const faceitBgAutoPatched = patchFaceitBackgroundAuto();
   const faceitKdaAvgPatched = patchFaceitKdaAvg();
+  const faceitRecentEloPatched = patchFaceitRecentElo();
   const metadataRemoved = removeChromeMetadata();
   const warnings = auditBundles();
 
@@ -316,6 +371,7 @@ export function applyFirefoxPatch() {
         faceitLevelsPatched,
         faceitBgAutoPatched,
         faceitKdaAvgPatched,
+        faceitRecentEloPatched,
         metadataRemoved,
         warnings
       },
