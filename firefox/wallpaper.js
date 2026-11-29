@@ -33,6 +33,33 @@
     { id: "mono", ru: "Mono", uk: "Mono", en: "Mono" }
   ];
 
+  const LEVEL_PRESETS = {
+    classic: {
+      label: { ru: "Classic", uk: "Classic", en: "Classic" },
+      colors: { 1: "#eeeeee", 2: "#1ce400", 3: "#1ce400", 4: "#ffc800", 5: "#ffc800", 6: "#ffc800", 7: "#ffc800", 8: "#ff6309", 9: "#ff6309", 10: "#fe1f00" }
+    },
+    cyber: {
+      label: { ru: "Cyber Neon", uk: "Cyber Neon", en: "Cyber Neon" },
+      colors: { 1: "#94a3b8", 2: "#38bdf8", 3: "#22d3ee", 4: "#6080ff", 5: "#818cf8", 6: "#a855f7", 7: "#c084fc", 8: "#e879f9", 9: "#f43f5e", 10: "#ff2e97" }
+    },
+    emerald: {
+      label: { ru: "Toxic Matrix", uk: "Toxic Matrix", en: "Toxic Matrix" },
+      colors: { 1: "#cbd5e1", 2: "#a7f3d0", 3: "#6ee7b7", 4: "#34d399", 5: "#10b981", 6: "#22c55e", 7: "#4ade80", 8: "#84cc16", 9: "#a3e635", 10: "#00ff88" }
+    },
+    crimson: {
+      label: { ru: "Crimson Fury", uk: "Crimson Fury", en: "Crimson Fury" },
+      colors: { 1: "#e2e8f0", 2: "#fde047", 3: "#facc15", 4: "#fbbf24", 5: "#fb923c", 6: "#f97316", 7: "#ea580c", 8: "#ef4444", 9: "#dc2626", 10: "#ff003c" }
+    },
+    ice: {
+      label: { ru: "Arctic Ice", uk: "Arctic Ice", en: "Arctic Ice" },
+      colors: { 1: "#f8fafc", 2: "#e0f2fe", 3: "#bae6fd", 4: "#7dd3fc", 5: "#38bdf8", 6: "#0ea5e9", 7: "#3b82f6", 8: "#6080ff", 9: "#4f46e5", 10: "#00e5ff" }
+    },
+    gold: {
+      label: { ru: "Gold Prestige", uk: "Gold Prestige", en: "Gold Prestige" },
+      colors: { 1: "#d6d3d1", 2: "#cd7f32", 3: "#d97706", 4: "#f59e0b", 5: "#fbbf24", 6: "#fcd34d", 7: "#fde047", 8: "#fef08a", 9: "#ffdf6b", 10: "#ffd700" }
+    }
+  };
+
   const SHADER_THUMBS = {
     "shader:cobalt": "linear-gradient(135deg, #0b101d 0%, #1c2c5b 50%, #6080ff 100%)",
     "shader:cyber": "linear-gradient(135deg, #12091c 0%, #5c196d 50%, #2ad4ff 100%)",
@@ -261,6 +288,12 @@
   let cmLoading = false;
   let pubFile = null;
   let likedIds = new Set();
+  let levelColors = {
+    enabled: false,
+    preset: "classic",
+    colors: { ...LEVEL_PRESETS.classic.colors }
+  };
+  let saveLvlTimer = 0;
   const downloading = new Set();
   let stageMediaEl = null;
   let stageObjUrl = null;
@@ -1683,13 +1716,112 @@
       setPubMsg("Текущие обои подставлены", "ok");
     });
     $("pub-submit")?.addEventListener("click", () => void handlePublishSubmit());
+
+    // FACEIT Level Color Customizer bindings
+    $("lvl-enabled")?.addEventListener("change", (e) => {
+      levelColors.enabled = e.target.checked;
+      saveLevelColorsSoon();
+      syncPreviewLevels();
+    });
+    $("lvl-reset")?.addEventListener("click", () => {
+      levelColors = {
+        enabled: levelColors.enabled,
+        preset: "classic",
+        colors: { ...LEVEL_PRESETS.classic.colors }
+      };
+      renderLevelColorControls();
+      saveLevelColorsSoon();
+      syncPreviewLevels();
+    });
+  }
+
+  function saveLevelColorsSoon() {
+    clearTimeout(saveLvlTimer);
+    saveLvlTimer = setTimeout(() => {
+      api.storage.local.set({ csxLevelColors: levelColors }).catch(() => {});
+    }, 90);
+  }
+
+  function syncPreviewLevels() {
+    document.querySelectorAll(".csx-wp-prev-row .csx-wp-lvl").forEach((el) => {
+      const lvl = Number(el.textContent.trim());
+      if (levelColors.enabled && levelColors.colors?.[lvl]) {
+        const c = levelColors.colors[lvl];
+        el.style.borderColor = c;
+        el.style.color = c;
+      } else {
+        el.style.removeProperty("border-color");
+        el.style.removeProperty("color");
+      }
+    });
+  }
+
+  function renderLevelColorControls() {
+    const presetsEl = $("lvl-presets");
+    const gridEl = $("lvl-grid");
+    if (!presetsEl || !gridEl) return;
+
+    presetsEl.textContent = "";
+    for (const [key, preset] of Object.entries(LEVEL_PRESETS)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "csx-wp-preset";
+      btn.classList.toggle("is-active", levelColors.preset === key);
+      btn.textContent = preset.label[locale] || preset.label.en;
+      btn.addEventListener("click", () => {
+        levelColors.preset = key;
+        levelColors.colors = { ...preset.colors };
+        levelColors.enabled = true;
+        if ($("lvl-enabled")) $("lvl-enabled").checked = true;
+        renderLevelColorControls();
+        saveLevelColorsSoon();
+        syncPreviewLevels();
+      });
+      presetsEl.appendChild(btn);
+    }
+
+    gridEl.textContent = "";
+    for (let lvl = 1; lvl <= 10; lvl += 1) {
+      const color = levelColors.colors[lvl] || LEVEL_PRESETS.classic.colors[lvl];
+      const item = document.createElement("label");
+      item.className = "csx-wp-lvl-item";
+      item.style.setProperty("--lvl-color", color);
+
+      const ring = document.createElement("div");
+      ring.className = "csx-wp-lvl-ring";
+      ring.textContent = String(lvl);
+
+      const hex = document.createElement("span");
+      hex.className = "csx-wp-lvl-hex";
+      hex.textContent = color;
+
+      const picker = document.createElement("input");
+      picker.type = "color";
+      picker.className = "csx-wp-lvl-picker";
+      picker.value = color;
+      picker.addEventListener("input", (e) => {
+        const nextColor = e.target.value;
+        levelColors.colors[lvl] = nextColor;
+        levelColors.preset = "custom";
+        levelColors.enabled = true;
+        if ($("lvl-enabled")) $("lvl-enabled").checked = true;
+        item.style.setProperty("--lvl-color", nextColor);
+        hex.textContent = nextColor;
+        presetsEl.querySelectorAll(".csx-wp-preset").forEach((b) => b.classList.remove("is-active"));
+        saveLevelColorsSoon();
+        syncPreviewLevels();
+      });
+
+      item.append(ring, hex, picker);
+      gridEl.appendChild(item);
+    }
   }
 
   async function init() {
     const [syncData, localData, savedAuthor, savedLikes] = await Promise.all([
       api.storage.sync.get("settings").catch(() => ({})),
       api.storage.local
-        .get(["csxWpEnabled", "csxWpMeta", "csxWpThumb", "csxWpOpts", "csxWpFx", "csxWpRot"])
+        .get(["csxWpEnabled", "csxWpMeta", "csxWpThumb", "csxWpOpts", "csxWpFx", "csxWpRot", "csxLevelColors"])
         .catch(() => ({})),
       globalThis.CsxWpCommunity?.getAuthorName().catch(() => ""),
       globalThis.CsxWpCommunity?.getLikedIds().catch(() => new Set())
@@ -1697,6 +1829,14 @@
 
     if (savedLikes instanceof Set) likedIds = savedLikes;
     if ($("pub-author") && savedAuthor) $("pub-author").value = savedAuthor;
+    if (localData.csxLevelColors) {
+      levelColors = {
+        enabled: localData.csxLevelColors.enabled === true,
+        preset: localData.csxLevelColors.preset || "classic",
+        colors: { ...LEVEL_PRESETS.classic.colors, ...(localData.csxLevelColors.colors || {}) }
+      };
+    }
+    if ($("lvl-enabled")) $("lvl-enabled").checked = levelColors.enabled;
 
     const rawLang = syncData?.settings?.values?.language;
     locale = resolveLocale(rawLang && rawLang !== "auto" ? rawLang : "");
@@ -1714,6 +1854,8 @@
     renderCategoryChips();
     syncOptControls();
     syncFxControls();
+    renderLevelColorControls();
+    syncPreviewLevels();
     bindEvents();
 
     await Promise.all([

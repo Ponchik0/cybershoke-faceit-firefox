@@ -1243,3 +1243,81 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   FACEIT Level Color Customizer (1-10)
+   ========================================================================== */
+
+.csx-wp-lvl-card {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.csx-wp-lvl-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.csx-wp-lvl-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.csx-wp-lvl-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  background: rgba(17, 20, 28, 0.72);
+  border: 1px solid rgba(104, 117, 161, 0.22);
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 120ms ease, background 140ms ease;
+}
+
+.csx-wp-lvl-item:hover {
+  border-color: rgba(96, 128, 255, 0.55);
+  background: rgba(24, 30, 44, 0.9);
+  transform: translateY(-1px);
+}
+
+.csx-wp-lvl-ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  background: #121620;
+  border: 2.5px solid var(--lvl-color, #eeeeee);
+  color: var(--lvl-color, #eeeeee);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--lvl-color, #eeeeee) 35%, transparent);
+}
+
+.csx-wp-lvl-hex {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: var(--csx-text-sec);
+  text-transform: uppercase;
+}
+
+.csx-wp-lvl-picker {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .csx-wp-lvl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

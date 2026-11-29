@@ -121,7 +121,8 @@
       ],
       "run_at": "document_idle",
       "js": [
-        "firefox/wallpaper-faceit.js"
+        "firefox/wallpaper-faceit.js",
+        "firefox/level-colors-faceit.js"
       ]
     }
   ],
