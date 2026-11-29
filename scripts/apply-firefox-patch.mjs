@@ -202,11 +202,27 @@ function patchFaceitLevelColors() {
 function patchFaceitKdaAvg() {
   const full = path.join(ROOT, "content-scripts/faceit.js");
   if (!fs.existsSync(full)) return false;
-  const text = fs.readFileSync(full, "utf8");
-  const target = '"form.kda":`K/D/A`';
-  if (!text.includes(target)) return false;
-  fs.writeFileSync(full, text.replaceAll(target, '"form.kda":`AVG K/D/A`'), "utf8");
-  return true;
+  let text = fs.readFileSync(full, "utf8");
+  let changed = false;
+
+  if (text.includes('"form.kda":`AVG K/D/A`')) {
+    text = text.replaceAll('"form.kda":`AVG K/D/A`', '"form.kda":`K/D/A`');
+    changed = true;
+  }
+
+  const target = "function FT(e,t,n,r){let i=e.matches===0;return _T(t).map(t=>{let a=V(yT[t]),o=V(DT[t])";
+  const replacement =
+    "function FT(e,t,n,r){let i=e.matches===0;return _T(t).map(t=>{let a=t===`kda`&&e.kda&&b(e.kda.kills)?`AVG ${zf(e.kda.kills,1)}`:V(yT[t]),o=V(DT[t])";
+
+  if (text.includes(target)) {
+    text = text.replace(target, replacement);
+    changed = true;
+  }
+
+  if (changed) {
+    fs.writeFileSync(full, text, "utf8");
+  }
+  return changed;
 }
 
 function patchFaceitBackgroundAuto() {
