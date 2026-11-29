@@ -199,6 +199,16 @@ function patchFaceitLevelColors() {
   return changed;
 }
 
+function patchFaceitKdaAvg() {
+  const full = path.join(ROOT, "content-scripts/faceit.js");
+  if (!fs.existsSync(full)) return false;
+  const text = fs.readFileSync(full, "utf8");
+  const target = '"form.kda":`K/D/A`';
+  if (!text.includes(target)) return false;
+  fs.writeFileSync(full, text.replaceAll(target, '"form.kda":`AVG K/D/A`'), "utf8");
+  return true;
+}
+
 function patchFaceitBackgroundAuto() {
   const full = path.join(ROOT, "content-scripts/faceit.js");
   if (!fs.existsSync(full)) return false;
@@ -276,6 +286,7 @@ export function applyFirefoxPatch() {
   const optionsPatched = patchHtmlFile("options.html");
   const faceitLevelsPatched = patchFaceitLevelColors();
   const faceitBgAutoPatched = patchFaceitBackgroundAuto();
+  const faceitKdaAvgPatched = patchFaceitKdaAvg();
   const metadataRemoved = removeChromeMetadata();
   const warnings = auditBundles();
 
@@ -288,6 +299,7 @@ export function applyFirefoxPatch() {
         optionsPatched,
         faceitLevelsPatched,
         faceitBgAutoPatched,
+        faceitKdaAvgPatched,
         metadataRemoved,
         warnings
       },
