@@ -1,6 +1,6 @@
 {
   "name": "cybershoke-faceit-firefox",
-  "version": "1.0.6.0",
+  "version": "1.0.6.1",
   "private": true,
   "type": "module",
   "description": "Unofficial Firefox / Zen port of CYBERSHOKE Enhancer with GitHub auto-updates and CWS sync",
