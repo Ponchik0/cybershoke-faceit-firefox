@@ -24,8 +24,7 @@ const EXCLUDE_ENTRIES = new Set([
   "updates.json",
   "README.md",
   "README_RU.txt",
-  "CHANGELOG.md",
-  "update.cmd"
+  "CHANGELOG.md"
 ]);
 
 function parseArgs(argv) {
