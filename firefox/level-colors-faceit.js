@@ -1,5 +1,6 @@
 /**
- * Customizes FACEIT skill level (1-10) badge colors on faceit.com in real time.
+ * Customizes FACEIT skill level (1-20) badge colors on faceit.com in real time
+ * without altering dark badge backgrounds or unrelated avatar/status icons.
  */
 (() => {
   const api = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
@@ -7,75 +8,85 @@
 
   const STORAGE_KEY = "csxLevelColors";
   const DEFAULT_COLORS = {
-    1: "#eeeeee", 2: "#1ce400", 3: "#1ce400", 4: "#ffc800", 5: "#ffc800",
-    6: "#ffc800", 7: "#ffc800", 8: "#ff6309", 9: "#ff6309", 10: "#fe1f00",
-    11: "#ff2e63", 12: "#ff2e63", 13: "#ec4899", 14: "#d946ef", 15: "#d946ef",
-    16: "#c084fc", 17: "#a855f7", 18: "#8b5cf6", 19: "#38bdf8", 20: "#00e5ff"
+    1: "#52525b", 2: "#6b7280", 3: "#4d7c0f", 4: "#65a30d", 5: "#84cc16",
+    6: "#eab308", 7: "#f59e0b", 8: "#f97316", 9: "#ea580c", 10: "#ef4444",
+    11: "#e11d48", 12: "#ec4899", 13: "#d946ef", 14: "#c026d3", 15: "#a855f7",
+    16: "#8b5cf6", 17: "#6366f1", 18: "#3b82f6", 19: "#0ea5e9", 20: "#00f5ff"
   };
 
   let state = { enabled: false, preset: "classic", colors: { ...DEFAULT_COLORS } };
   let rafId = 0;
 
-  function detectLevelFromElement(el) {
-    if (!el) return null;
+  function isDarkColor(cssColor) {
+    if (!cssColor || cssColor === "none" || cssColor === "transparent") return true;
+    const m = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*[,/]\s*([\d.]+))?\s*\)$/i.exec(
+      cssColor.trim()
+    );
+    if (!m) return false;
+    const r = Number(m[1]);
+    const g = Number(m[2]);
+    const b = Number(m[3]);
+    const a = m[4] !== undefined ? Number(m[4]) : 1;
+    if (a < 0.15) return true;
+    // Perceived luminance (0..255): dark background fills (#1f1f23, #181818, etc.) are < 55
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    return luma < 55;
+  }
+
+  function detectLevelFromSvg(svg) {
+    if (!svg || svg.tagName.toLowerCase() !== "svg") return null;
+    const rect = svg.getBoundingClientRect();
+    if (rect.width < 14 || rect.width > 48 || rect.height < 14 || rect.height > 48) return null;
+    if (Math.abs(rect.width - rect.height) > 6) return null;
+
+    // 1. Direct <text> / <tspan> inside the level badge (most reliable on FACEIT)
+    const textNode = svg.querySelector("text, tspan");
+    const txt = textNode?.textContent?.trim();
+    if (txt && /^(20|1[0-9]|[1-9])$/.test(txt)) {
+      return Number(txt);
+    }
+
+    // 2. Explicit aria-label / title on the svg or its immediate wrapper
     const label =
-      el.getAttribute("aria-label") ||
-      el.getAttribute("title") ||
-      el.getAttribute("alt") ||
-      el.getAttribute("data-testid") ||
+      svg.getAttribute("aria-label") ||
+      svg.getAttribute("title") ||
+      svg.parentElement?.getAttribute("aria-label") ||
+      svg.parentElement?.getAttribute("title") ||
       "";
-    const labelMatch = /(?:skill\s*level|level|уровень)\s*[:#-]?\s*(20|1[0-9]|[1-9])\b/i.exec(label);
-    if (labelMatch) return Number(labelMatch[1]);
+    const match = /(?:skill\s*level|уровень\s*навыка|level)\s*[:#-]?\s*(20|1[0-9]|[1-9])\b/i.exec(label);
+    if (match) return Number(match[1]);
 
-    if (el.tagName === "IMG") {
-      const src = el.getAttribute("src") || "";
-      const srcMatch = /(?:skill[_-]?level|lvl)[_-]?(20|1[0-9]|[1-9])\b/i.exec(src);
-      if (srcMatch) return Number(srcMatch[1]);
-    }
-
-    if (el.tagName === "SVG" || el.tagName === "svg") {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.width <= 52 && rect.height > 0 && rect.height <= 52) {
-        const textEl = el.querySelector("text");
-        const txt = textEl?.textContent?.trim();
-        if (txt && /^(20|1[0-9]|[1-9])$/.test(txt)) {
-          return Number(txt);
-        }
-      }
-    }
     return null;
   }
 
   function applyColorToSvg(svg, color) {
     svg.dataset.csxLvlStyled = "1";
-    svg.style.color = color;
     svg.style.setProperty("filter", `drop-shadow(0 0 4px ${color}55)`);
-    const nodes = svg.querySelectorAll("path, circle, rect, polygon");
-    nodes.forEach((node) => {
-      const stroke = (node.getAttribute("stroke") || "").toLowerCase();
-      const fill = (node.getAttribute("fill") || "").toLowerCase();
-      if (stroke && stroke !== "none" && stroke !== "transparent") {
-        if (!node.dataset.csxOrigStroke) node.dataset.csxOrigStroke = stroke;
+
+    const shapes = svg.querySelectorAll("path, circle, rect, polygon");
+    shapes.forEach((node) => {
+      const cs = getComputedStyle(node);
+      const strokeAttr = (node.getAttribute("stroke") || "").toLowerCase();
+      const fillAttr = (node.getAttribute("fill") || "").toLowerCase();
+
+      if (strokeAttr && strokeAttr !== "none" && !isDarkColor(cs.stroke)) {
         node.style.stroke = color;
       }
-      if (fill && fill !== "none" && fill !== "transparent" && fill !== "#1f1f23" && fill !== "#121212" && fill !== "#000000") {
-        if (!node.dataset.csxOrigFill) node.dataset.csxOrigFill = fill;
+      if (fillAttr !== "none" && !isDarkColor(cs.fill)) {
         node.style.fill = color;
       }
     });
-    const textEl = svg.querySelector("text");
-    if (textEl) {
-      if (!textEl.dataset.csxOrigFill) textEl.dataset.csxOrigFill = textEl.getAttribute("fill") || "";
-      textEl.style.fill = color;
-    }
+
+    svg.querySelectorAll("text, tspan").forEach((node) => {
+      node.style.fill = color;
+    });
   }
 
   function clearStyledElements() {
     document.querySelectorAll("[data-csx-lvl-styled]").forEach((el) => {
       delete el.dataset.csxLvlStyled;
-      el.style.removeProperty("color");
       el.style.removeProperty("filter");
-      el.querySelectorAll("path, circle, rect, polygon, text").forEach((node) => {
+      el.querySelectorAll("path, circle, rect, polygon, text, tspan").forEach((node) => {
         node.style.removeProperty("stroke");
         node.style.removeProperty("fill");
       });
@@ -89,21 +100,13 @@
       return;
     }
 
-    const candidates = document.querySelectorAll(
-      'svg, img[src*="level"], [aria-label*="Level"], [aria-label*="level"], [aria-label*="уров"]'
-    );
-    for (const el of candidates) {
-      const lvl = detectLevelFromElement(el);
+    const svgs = document.querySelectorAll("svg");
+    for (const svg of svgs) {
+      const lvl = detectLevelFromSvg(svg);
       if (!lvl || lvl < 1 || lvl > 20) continue;
       const color = state.colors?.[lvl] || DEFAULT_COLORS[lvl];
       if (!color) continue;
-
-      if (el.tagName.toLowerCase() === "svg") {
-        applyColorToSvg(el, color);
-      } else {
-        const innerSvg = el.querySelector?.("svg");
-        if (innerSvg) applyColorToSvg(innerSvg, color);
-      }
+      applyColorToSvg(svg, color);
     }
   }
 
