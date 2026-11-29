@@ -122,7 +122,9 @@
       "run_at": "document_idle",
       "js": [
         "firefox/wallpaper-faceit.js",
-        "firefox/level-colors-faceit.js"
+        "firefox/level-colors-faceit.js",
+        "firefox/sound-engine.js",
+        "firefox/sound-pack-faceit.js"
       ]
     }
   ],

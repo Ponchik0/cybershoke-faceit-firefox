@@ -9,8 +9,10 @@
   if (!api?.storage?.local || !api?.runtime?.getURL) return;
 
   const LEVEL_KEY = "csxLevelColors";
+  const SOUND_KEY = "csxSoundPack";
   const WALLPAPER_HASH = "#faceit/wallpapers";
   const PROFILE_HASH = "#faceit/profile";
+  const MATCHROOM_HASH = "#faceit/matchroom";
 
   const LEVEL_PRESETS = {
     classic: {
@@ -99,7 +101,15 @@
     preset: "classic",
     colors: { ...LEVEL_PRESETS.classic.colors }
   };
+  let soundPack = {
+    enabled: false,
+    pack: "cs2",
+    volume: 70,
+    events: { matchFound: true, vetoStart: true, lobbyReady: true, ipCopied: true },
+    customMatchFound: ""
+  };
   let saveTimer = 0;
+  let saveSoundTimer = 0;
 
   function t(key) {
     return I18N[locale]?.[key] || I18N.en[key] || key;
@@ -149,19 +159,49 @@
     }, 90);
   }
 
+  function saveSoundPackSoon() {
+    clearTimeout(saveSoundTimer);
+    saveSoundTimer = setTimeout(() => {
+      api.storage.local.set({ [SOUND_KEY]: soundPack }).catch(() => {});
+    }, 90);
+  }
+
   function mountSidebarNav() {
     const nav = document.querySelector("aside nav");
     if (!nav || nav.querySelector("[data-csx-ff-nav-wp]")) return;
 
-    const btn = document.createElement("a");
-    btn.href = WALLPAPER_HASH;
-    btn.className = "csx-ff-nav-wp";
-    btn.dataset.csxFfNavWp = "1";
+    const nativeItems = Array.from(nav.children);
+    const sample = nativeItems[nativeItems.length - 1] || nativeItems[0];
+    let btn;
 
-    const icon = createWallpaperIcon();
-    const label = document.createElement("span");
-    label.textContent = t("navWallpaper");
-    btn.append(icon, label);
+    if (sample) {
+      btn = sample.cloneNode(true);
+      btn.dataset.csxFfNavWp = "1";
+      btn.classList.add("csx-ff-nav-wp");
+      if (btn.tagName === "A") btn.href = WALLPAPER_HASH;
+      btn.removeAttribute("aria-current");
+      // Replace SVG and text while preserving native wrapper classes
+      const oldSvg = btn.querySelector("svg");
+      const newSvg = createWallpaperIcon();
+      if (oldSvg) {
+        if (oldSvg.getAttribute("class")) newSvg.setAttribute("class", oldSvg.getAttribute("class"));
+        oldSvg.replaceWith(newSvg);
+      } else {
+        btn.prepend(newSvg);
+      }
+      const span = btn.querySelector("span") || btn.lastElementChild;
+      if (span) span.textContent = t("navWallpaper");
+      else btn.appendChild(document.createTextNode(t("navWallpaper")));
+    } else {
+      btn = document.createElement("a");
+      btn.href = WALLPAPER_HASH;
+      btn.className = "csx-ff-nav-wp";
+      btn.dataset.csxFfNavWp = "1";
+      const icon = createWallpaperIcon();
+      const label = document.createElement("span");
+      label.textContent = t("navWallpaper");
+      btn.append(icon, label);
+    }
 
     btn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -174,7 +214,7 @@
 
     nav.appendChild(btn);
 
-    nav.querySelectorAll("a:not([data-csx-ff-nav-wp]), button:not([data-csx-ff-nav-wp])").forEach((el) => {
+    nav.querySelectorAll(":scope > :not([data-csx-ff-nav-wp])").forEach((el) => {
       el.addEventListener("click", () => {
         setTimeout(syncRouteView, 0);
       });
@@ -189,6 +229,26 @@
 
     if (nav) {
       nav.classList.toggle("csx-ff-nav-wp-active", isWp);
+      if (navWp) {
+        const nativeItems = Array.from(nav.children).filter((el) => el !== navWp);
+        const activeNative = nativeItems.find((el) => {
+          const bg = getComputedStyle(el).backgroundColor;
+          return bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent";
+        });
+        if (isWp && activeNative) {
+          // Copy active classes from native item if any
+          const baseClasses = new Set(
+            (nativeItems.find((el) => el !== activeNative)?.className || "").split(/\s+/).filter(Boolean)
+          );
+          const extra = activeNative.className
+            .split(/\s+/)
+            .filter((c) => c && !baseClasses.has(c));
+          navWp.dataset.csxExtra = extra.join(" ");
+          extra.forEach((c) => navWp.classList.add(c));
+        } else if (!isWp && navWp.dataset.csxExtra) {
+          navWp.dataset.csxExtra.split(/\s+/).filter(Boolean).forEach((c) => navWp.classList.remove(c));
+        }
+      }
     }
     if (navWp) {
       navWp.classList.toggle("is-active", isWp);
@@ -212,6 +272,9 @@
       if (frame) frame.hidden = true;
       if (window.location.hash === PROFILE_HASH) {
         mountProfileLevelColors();
+        mountProfileExportCard();
+      } else if (window.location.hash === MATCHROOM_HASH) {
+        mountMatchroomSoundPack();
       }
     }
   }
@@ -354,10 +417,333 @@
     renderProfileLevelCard(card);
   }
 
+  function encodeThemeConfig(payload) {
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return `CSX1:${btoa(bin)}`;
+  }
+
+  function decodeThemeConfig(raw) {
+    const str = String(raw || "").trim();
+    if (!str) throw new Error("Empty config");
+    const jsonStr = str.startsWith("CSX1:")
+      ? new TextDecoder().decode(Uint8Array.from(atob(str.slice(5)), (c) => c.charCodeAt(0)))
+      : str;
+    const parsed = JSON.parse(jsonStr);
+    if (!parsed || typeof parsed !== "object") throw new Error("Invalid config");
+    return parsed;
+  }
+
+  function mountProfileExportCard() {
+    if (window.location.hash !== PROFILE_HASH) return;
+    const main = document.querySelector("main");
+    if (!main || main.querySelector("[data-csx-ff-profile-export]")) return;
+
+    const container =
+      main.querySelector(":scope > div:not([data-csx-ff-wp-frame]) > div:last-child") ||
+      main.querySelector(":scope > div:not([data-csx-ff-wp-frame])") ||
+      main;
+    if (!container || container.children.length === 0) return;
+
+    const card = document.createElement("section");
+    card.className = "csx-ff-lvl-profile-card";
+    card.dataset.csxFfProfileExport = "1";
+
+    const head = document.createElement("div");
+    head.className = "csx-ff-lvl-profile-head";
+    const titleWrap = document.createElement("div");
+    const h3 = document.createElement("h3");
+    h3.textContent = "Профиль оформления (Экспорт / Импорт)";
+    const sub = document.createElement("p");
+    sub.textContent = "Поделитесь полным сетапом (обои, FX, прозрачность, цвета уровней) одним кодом";
+    titleWrap.append(h3, sub);
+    head.appendChild(titleWrap);
+
+    const row = document.createElement("div");
+    row.className = "csx-ff-export-row";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "csx-ff-export-input";
+    input.placeholder = "Вставьте код CSX1:... или нажмите «Экспорт»";
+
+    const exportBtn = document.createElement("button");
+    exportBtn.type = "button";
+    exportBtn.className = "csx-ff-lvl-preset is-active";
+    exportBtn.textContent = "Экспорт";
+
+    const importBtn = document.createElement("button");
+    importBtn.type = "button";
+    importBtn.className = "csx-ff-lvl-preset";
+    importBtn.textContent = "Применить";
+
+    const msg = document.createElement("span");
+    msg.className = "csx-ff-export-msg";
+
+    exportBtn.addEventListener("click", async () => {
+      try {
+        const data = await api.storage.local.get([
+          LEVEL_KEY,
+          "csxWpEnabled",
+          "csxWpMeta",
+          "csxWpOpts",
+          "csxWpFx"
+        ]);
+        const meta = data.csxWpMeta
+          ? {
+              id: data.csxWpMeta.id,
+              kind: data.csxWpMeta.kind,
+              shaderId: data.csxWpMeta.shaderId,
+              src: String(data.csxWpMeta.src || "").startsWith("https://") ? data.csxWpMeta.src : "",
+              title: data.csxWpMeta.title
+            }
+          : null;
+        const code = encodeThemeConfig({
+          v: 1,
+          lvl: data[LEVEL_KEY] || levelColors,
+          wpEnabled: data.csxWpEnabled === true,
+          wpMeta: meta,
+          wpOpts: data.csxWpOpts || null,
+          wpFx: data.csxWpFx || null
+        });
+        input.value = code;
+        await navigator.clipboard.writeText(code).catch(() => {});
+        msg.textContent = "Код скопирован в буфер!";
+        msg.dataset.type = "ok";
+      } catch {
+        msg.textContent = "Ошибка экспорта";
+        msg.dataset.type = "err";
+      }
+    });
+
+    importBtn.addEventListener("click", async () => {
+      try {
+        const cfg = decodeThemeConfig(input.value);
+        const patch = {};
+        if (cfg.lvl && typeof cfg.lvl === "object") {
+          levelColors = {
+            enabled: cfg.lvl.enabled === true,
+            preset: cfg.lvl.preset || "custom",
+            colors: { ...LEVEL_PRESETS.classic.colors, ...(cfg.lvl.colors || {}) }
+          };
+          patch[LEVEL_KEY] = levelColors;
+        }
+        if (cfg.wpOpts && typeof cfg.wpOpts === "object") patch.csxWpOpts = cfg.wpOpts;
+        if (cfg.wpFx && typeof cfg.wpFx === "object") patch.csxWpFx = cfg.wpFx;
+        if (typeof cfg.wpEnabled === "boolean") patch.csxWpEnabled = cfg.wpEnabled;
+        if (cfg.wpMeta && (cfg.wpMeta.kind === "shader" || String(cfg.wpMeta.src || "").startsWith("https://"))) {
+          patch.csxWpMeta = cfg.wpMeta;
+        }
+        await api.storage.local.set(patch);
+        const lvlCard = document.querySelector("[data-csx-ff-profile-levels]");
+        if (lvlCard) renderProfileLevelCard(lvlCard);
+        msg.textContent = "Профиль оформления применён!";
+        msg.dataset.type = "ok";
+      } catch {
+        msg.textContent = "Неверный код конфига";
+        msg.dataset.type = "err";
+      }
+    });
+
+    row.append(input, exportBtn, importBtn);
+    card.append(head, row, msg);
+    container.appendChild(card);
+  }
+
+  function mountMatchroomSoundPack() {
+    if (window.location.hash !== MATCHROOM_HASH) return;
+    const main = document.querySelector("main");
+    if (!main || main.querySelector("[data-csx-ff-sound-pack]")) return;
+
+    const container =
+      main.querySelector(":scope > div:not([data-csx-ff-wp-frame]) > div:last-child") ||
+      main.querySelector(":scope > div:not([data-csx-ff-wp-frame])") ||
+      main;
+    if (!container || container.children.length === 0) return;
+
+    const card = document.createElement("section");
+    card.className = "csx-ff-lvl-profile-card";
+    card.dataset.csxFfSoundPack = "1";
+
+    const head = document.createElement("div");
+    head.className = "csx-ff-lvl-profile-head";
+    const titleWrap = document.createElement("div");
+    const h3 = document.createElement("h3");
+    h3.textContent = "Умный Sound Pack для матч-рума";
+    const sub = document.createElement("p");
+    sub.textContent = "Звуковые уведомления при нахождении матча, вето карт, готовности лобби и копировании IP";
+    titleWrap.append(h3, sub);
+
+    const actions = document.createElement("div");
+    actions.className = "csx-ff-lvl-profile-actions";
+    const enableWrap = document.createElement("label");
+    enableWrap.className = "csx-ff-lvl-switch-wrap";
+    const enableLbl = document.createElement("span");
+    enableLbl.textContent = t("lvlEnable");
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.className = "csx-ff-lvl-switch";
+    toggle.checked = soundPack.enabled === true;
+    toggle.addEventListener("change", (e) => {
+      soundPack.enabled = e.target.checked;
+      saveSoundPackSoon();
+    });
+    enableWrap.append(enableLbl, toggle);
+    actions.appendChild(enableWrap);
+    head.append(titleWrap, actions);
+
+    // Pack selector
+    const packsRow = document.createElement("div");
+    packsRow.className = "csx-ff-lvl-presets";
+    const PACKS = [
+      ["cs2", "CS2 Radio"],
+      ["soft", "Soft UI"],
+      ["cyber", "Cyber"]
+    ];
+    for (const [id, name] of PACKS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "csx-ff-lvl-preset";
+      btn.classList.toggle("is-active", soundPack.pack === id);
+      btn.textContent = name;
+      btn.addEventListener("click", () => {
+        soundPack.pack = id;
+        packsRow.querySelectorAll(".csx-ff-lvl-preset").forEach((b) => b.classList.toggle("is-active", b === btn));
+        saveSoundPackSoon();
+        void globalThis.CsxSoundEngine?.play("matchFound", soundPack);
+      });
+      packsRow.appendChild(btn);
+    }
+
+    // Volume slider
+    const volRow = document.createElement("div");
+    volRow.className = "csx-ff-sound-vol";
+    const volLbl = document.createElement("span");
+    volLbl.textContent = "Громкость";
+    const volRange = document.createElement("input");
+    volRange.type = "range";
+    volRange.min = "0";
+    volRange.max = "100";
+    volRange.value = String(soundPack.volume ?? 70);
+    const volVal = document.createElement("strong");
+    volVal.textContent = `${soundPack.volume ?? 70}%`;
+    volRange.addEventListener("input", (e) => {
+      soundPack.volume = Number(e.target.value);
+      volVal.textContent = `${soundPack.volume}%`;
+      saveSoundPackSoon();
+    });
+    volRow.append(volLbl, volRange, volVal);
+
+    // Events list with Test buttons
+    const eventsWrap = document.createElement("div");
+    eventsWrap.className = "csx-ff-sound-events";
+    const EVENTS = [
+      ["matchFound", "Матч найден"],
+      ["vetoStart", "Начало голосования карт"],
+      ["lobbyReady", "Готовность лобби (IP сервера)"],
+      ["ipCopied", "Копирование IP сервера"]
+    ];
+    for (const [evKey, evLabel] of EVENTS) {
+      const row = document.createElement("div");
+      row.className = "csx-ff-sound-event-row";
+
+      const lbl = document.createElement("label");
+      lbl.className = "csx-ff-lvl-switch-wrap";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "csx-ff-lvl-switch";
+      cb.checked = soundPack.events?.[evKey] !== false;
+      cb.addEventListener("change", (e) => {
+        soundPack.events[evKey] = e.target.checked;
+        saveSoundPackSoon();
+      });
+      const txt = document.createElement("span");
+      txt.textContent = evLabel;
+      lbl.append(cb, txt);
+
+      const testBtn = document.createElement("button");
+      testBtn.type = "button";
+      testBtn.className = "csx-ff-lvl-reset";
+      testBtn.textContent = "Тест";
+      testBtn.addEventListener("click", () => {
+        void globalThis.CsxSoundEngine?.play(evKey, soundPack);
+      });
+
+      row.append(lbl, testBtn);
+      eventsWrap.appendChild(row);
+    }
+
+    // Custom audio for Match Found
+    const customRow = document.createElement("div");
+    customRow.className = "csx-ff-export-row";
+    const fileLabel = document.createElement("label");
+    fileLabel.className = "csx-ff-lvl-preset";
+    fileLabel.style.cursor = "pointer";
+    const fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/webm";
+    fileInput.hidden = true;
+    const fileTxt = document.createElement("span");
+    fileTxt.textContent = soundPack.customMatchFound
+      ? "Кастомный звук на «Матч найден» установлен (заменить)"
+      : "Загрузить свой звук на «Матч найден» (MP3/WAV/OGG, до 2 МБ)";
+    fileLabel.append(fileInput, fileTxt);
+
+    const clearCustom = document.createElement("button");
+    clearCustom.type = "button";
+    clearCustom.className = "csx-ff-lvl-reset";
+    clearCustom.textContent = "Сбросить звук";
+    clearCustom.hidden = !soundPack.customMatchFound;
+
+    const soundMsg = document.createElement("span");
+    soundMsg.className = "csx-ff-export-msg";
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        soundMsg.textContent = "Файл больше 2 МБ";
+        soundMsg.dataset.type = "err";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string" && reader.result.startsWith("data:audio/")) {
+          soundPack.customMatchFound = reader.result;
+          soundPack.enabled = true;
+          toggle.checked = true;
+          fileTxt.textContent = `Кастомный звук: ${file.name.slice(0, 26)}`;
+          clearCustom.hidden = false;
+          soundMsg.textContent = "Кастомный звук сохранён!";
+          soundMsg.dataset.type = "ok";
+          saveSoundPackSoon();
+          void globalThis.CsxSoundEngine?.play("matchFound", soundPack);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearCustom.addEventListener("click", () => {
+      soundPack.customMatchFound = "";
+      fileInput.value = "";
+      fileTxt.textContent = "Загрузить свой звук на «Матч найден» (MP3/WAV/OGG, до 2 МБ)";
+      clearCustom.hidden = true;
+      soundMsg.textContent = "Используется звук выбранного набора";
+      soundMsg.dataset.type = "ok";
+      saveSoundPackSoon();
+    });
+
+    customRow.append(fileLabel, clearCustom);
+    card.append(head, packsRow, volRow, eventsWrap, customRow, soundMsg);
+    container.appendChild(card);
+  }
+
   async function init() {
     const [syncData, localData] = await Promise.all([
       api.storage.sync.get("settings").catch(() => ({})),
-      api.storage.local.get(LEVEL_KEY).catch(() => ({}))
+      api.storage.local.get([LEVEL_KEY, SOUND_KEY]).catch(() => ({}))
     ]);
     const rawLang = syncData?.settings?.values?.language;
     locale = resolveLocale(rawLang && rawLang !== "auto" ? rawLang : "");
@@ -366,6 +752,13 @@
         enabled: localData[LEVEL_KEY].enabled === true,
         preset: localData[LEVEL_KEY].preset || "classic",
         colors: { ...LEVEL_PRESETS.classic.colors, ...(localData[LEVEL_KEY].colors || {}) }
+      };
+    }
+    if (localData[SOUND_KEY]) {
+      soundPack = {
+        ...soundPack,
+        ...localData[SOUND_KEY],
+        events: { ...soundPack.events, ...(localData[SOUND_KEY].events || {}) }
       };
     }
 
