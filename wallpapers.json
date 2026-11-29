@@ -62,6 +62,66 @@
       "bytes": 0
     },
     {
+      "id": "shader:matrix",
+      "kind": "shader",
+      "shaderId": "shader:matrix",
+      "category": "live",
+      "title": {
+        "ru": "Matrix Digital Rain (Живые)",
+        "uk": "Matrix Digital Rain (Живі)",
+        "en": "Matrix Digital Rain (Live)"
+      },
+      "sub": "60 FPS · Web/Canvas",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 0
+    },
+    {
+      "id": "shader:starfield",
+      "kind": "shader",
+      "shaderId": "shader:starfield",
+      "category": "live",
+      "title": {
+        "ru": "Starfield Warp (Живые)",
+        "uk": "Starfield Warp (Живі)",
+        "en": "Starfield Warp (Live)"
+      },
+      "sub": "60 FPS · Web/Canvas",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 0
+    },
+    {
+      "id": "shader:synthwave",
+      "kind": "shader",
+      "shaderId": "shader:synthwave",
+      "category": "live",
+      "title": {
+        "ru": "Synthwave Horizon (Живые)",
+        "uk": "Synthwave Horizon (Живі)",
+        "en": "Synthwave Horizon (Live)"
+      },
+      "sub": "60 FPS · Web/Canvas",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 0
+    },
+    {
+      "id": "shader:plasma",
+      "kind": "shader",
+      "shaderId": "shader:plasma",
+      "category": "live",
+      "title": {
+        "ru": "Cobalt Plasma Waves (Живые)",
+        "uk": "Cobalt Plasma Waves (Живі)",
+        "en": "Cobalt Plasma Waves (Live)"
+      },
+      "sub": "60 FPS · Web/Canvas",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 0
+    },
+    {
       "id": "wh:7j3pqo",
       "kind": "image",
       "category": "cs2",

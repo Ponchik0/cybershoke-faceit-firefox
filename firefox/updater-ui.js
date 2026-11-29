@@ -322,8 +322,16 @@
     const header = document.querySelector("main header");
     if (!header) return;
 
-    // 1. Minimalist version button right beside the CYBERSHOKE logo (keeps footer untouched)
     const logoSpan = header.firstElementChild;
+    if (logoSpan && !logoSpan.querySelector("[data-csx-ff-brand-tag]")) {
+      const tag = document.createElement("span");
+      tag.className = "csx-ff-ponchik-tag";
+      tag.dataset.csxFfBrandTag = "1";
+      tag.textContent = "by Ponchik";
+      logoSpan.appendChild(tag);
+    }
+
+    // 1. Minimalist version button right beside the CYBERSHOKE logo (keeps footer untouched)
     if (logoSpan && !header.querySelector("[data-csx-ff-ver]")) {
       const verWrap = document.createElement("div");
       verWrap.className = "csx-ff-ver-wrap";
@@ -439,7 +447,7 @@
         verBtn.dataset.status = state.status;
         verBtn.setAttribute("aria-expanded", String(popoverOpen));
         verBtn.textContent = hasUpdate
-          ? `v${state.currentVersion} → v${state.latestVersion}`
+          ? `→ v${state.latestVersion}`
           : `v${state.currentVersion}`;
         verBtn.title = `${t("updatesTitle")}: ${getStatusText()}`;
 
@@ -516,6 +524,15 @@
 
   function mountOptionsWidget() {
     const aside = document.querySelector("aside");
+    const logoLink = aside?.firstElementChild;
+    if (logoLink && !aside.querySelector("[data-csx-ff-brand-tag]")) {
+      const tag = document.createElement("span");
+      tag.className = "csx-ff-ponchik-tag csx-ff-ponchik-tag--options";
+      tag.dataset.csxFfBrandTag = "1";
+      tag.textContent = "by Ponchik";
+      logoLink.after(tag);
+    }
+
     const versionBox = aside?.lastElementChild;
     if (!versionBox || versionBox.querySelector("[data-csx-ff-updater]")) return;
 

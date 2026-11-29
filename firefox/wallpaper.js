@@ -37,7 +37,11 @@
     "shader:cobalt": "linear-gradient(135deg, #0b101d 0%, #1c2c5b 50%, #6080ff 100%)",
     "shader:cyber": "linear-gradient(135deg, #12091c 0%, #5c196d 50%, #2ad4ff 100%)",
     "shader:ember": "linear-gradient(135deg, #160c0a 0%, #6e240c 50%, #fdb510 100%)",
-    "shader:aurora": "linear-gradient(135deg, #091518 0%, #114c48 50%, #6080ff 100%)"
+    "shader:aurora": "linear-gradient(135deg, #091518 0%, #114c48 50%, #6080ff 100%)",
+    "shader:matrix": "linear-gradient(135deg, #050d08 0%, #0f3a1f 55%, #4ade80 100%)",
+    "shader:starfield": "linear-gradient(135deg, #060913 0%, #172554 55%, #8fa5ff 100%)",
+    "shader:synthwave": "linear-gradient(135deg, #12071e 0%, #5b21b6 55%, #ff2e97 100%)",
+    "shader:plasma": "linear-gradient(135deg, #0b1120 0%, #1d4ed8 55%, #38bdf8 100%)"
   };
 
   const I18N = {
@@ -359,7 +363,11 @@
       "shader:cobalt": ["#0b101d", "#18264c", "#6080ff", "#3149a6"],
       "shader:cyber": ["#12091c", "#2e1240", "#ff3d9a", "#2ad4ff"],
       "shader:ember": ["#160c0a", "#32150c", "#ff5500", "#fdb510"],
-      "shader:aurora": ["#091518", "#0f2c32", "#34d399", "#6080ff"]
+      "shader:aurora": ["#091518", "#0f2c32", "#34d399", "#6080ff"],
+      "shader:matrix": ["#050d08", "#0b1e12", "#22c55e", "#4ade80"],
+      "shader:starfield": ["#060913", "#111936", "#8fa5ff", "#e2e8f0"],
+      "shader:synthwave": ["#12071e", "#2b1046", "#ff2e97", "#7c3aed"],
+      "shader:plasma": ["#0b1120", "#1b284e", "#38bdf8", "#818cf8"]
     };
     const [bg0, bg1, c1, c2] = palettes[shaderId] || palettes["shader:cobalt"];
     const particles = Array.from({ length: 32 }, (_, idx) => ({

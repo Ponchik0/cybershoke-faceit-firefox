@@ -4,6 +4,33 @@
   display: none !important;
 }
 
+/* Subtle 'by Ponchik' signature badge beside CYBERSHOKE brand */
+.csx-ff-ponchik-tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin: 4px 0 0 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(96, 128, 255, 0.12);
+  border: 1px solid rgba(96, 128, 255, 0.28);
+  color: #9eb3ff;
+  font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.csx-ff-ponchik-tag--options {
+  align-self: flex-start;
+  margin: -6px 0 10px 4px;
+  font-size: 10px;
+}
+
 /* Header version trigger placed cleanly beside logo */
 .csx-ff-ver-wrap {
   position: relative;

@@ -88,7 +88,11 @@
       "shader:cobalt": ["#0b101d", "#18264c", "#6080ff", "#3149a6"],
       "shader:cyber": ["#12091c", "#2e1240", "#ff3d9a", "#2ad4ff"],
       "shader:ember": ["#160c0a", "#32150c", "#ff5500", "#fdb510"],
-      "shader:aurora": ["#091518", "#0f2c32", "#34d399", "#6080ff"]
+      "shader:aurora": ["#091518", "#0f2c32", "#34d399", "#6080ff"],
+      "shader:matrix": ["#050d08", "#0b1e12", "#22c55e", "#4ade80"],
+      "shader:starfield": ["#060913", "#111936", "#8fa5ff", "#e2e8f0"],
+      "shader:synthwave": ["#12071e", "#2b1046", "#ff2e97", "#7c3aed"],
+      "shader:plasma": ["#0b1120", "#1b284e", "#38bdf8", "#818cf8"]
     };
     const [bg0, bg1, c1, c2] = palettes[shaderId] || palettes["shader:cobalt"];
 
@@ -99,6 +103,18 @@
       vx: ((idx % 2 === 0 ? 1 : -1) * (0.012 + (idx % 5) * 0.004)),
       vy: ((idx % 3 === 0 ? 1 : -1) * (0.01 + (idx % 4) * 0.003)),
       color: idx % 2 === 0 ? c1 : c2
+    }));
+
+    const stars = Array.from({ length: 110 }, (_, idx) => ({
+      x: ((idx * 0.754877) % 1) - 0.5,
+      y: ((idx * 0.56984) % 1) - 0.5,
+      z: (idx * 0.009) + 0.05
+    }));
+
+    const drops = Array.from({ length: 48 }, (_, idx) => ({
+      col: idx,
+      y: (idx * 0.37) % 1,
+      speed: 0.16 + (idx % 6) * 0.04
     }));
 
     function resize() {
@@ -120,8 +136,11 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, width, height);
 
-        if (shaderId === "shader:cobalt") {
-          ctx.strokeStyle = "rgba(96, 128, 255, 0.16)";
+        if (shaderId === "shader:cobalt" || shaderId === "shader:synthwave") {
+          ctx.strokeStyle =
+            shaderId === "shader:synthwave"
+              ? "rgba(255, 46, 151, 0.2)"
+              : "rgba(96, 128, 255, 0.16)";
           ctx.lineWidth = 1;
           const step = Math.max(28, Math.round(width / 18));
           const offset = (t * 18) % step;
@@ -137,6 +156,30 @@
             ctx.lineTo(width, y + offset * 0.5);
             ctx.stroke();
           }
+        } else if (shaderId === "shader:starfield") {
+          ctx.fillStyle = "#e2e8f0";
+          for (const s of stars) {
+            const z = ((s.z - t * 0.18) % 1 + 1) % 1 + 0.04;
+            const px = (s.x / z) * width * 0.5 + width * 0.5;
+            const py = (s.y / z) * height * 0.5 + height * 0.5;
+            if (px < 0 || px > width || py < 0 || py > height) continue;
+            const size = Math.max(0.8, (1 - z) * 2.6);
+            ctx.globalAlpha = Math.min(0.9, (1 - z) * 0.95);
+            ctx.beginPath();
+            ctx.arc(px, py, size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        } else if (shaderId === "shader:matrix") {
+          const colW = width / drops.length;
+          for (const d of drops) {
+            const yHead = ((d.y + t * d.speed) % 1.2) * height;
+            const grad = ctx.createLinearGradient(0, yHead - height * 0.25, 0, yHead);
+            grad.addColorStop(0, "transparent");
+            grad.addColorStop(1, "rgba(74, 222, 128, 0.55)");
+            ctx.fillStyle = grad;
+            ctx.fillRect(d.col * colW, yHead - height * 0.25, Math.max(2, colW * 0.35), height * 0.25);
+          }
         }
 
         ctx.globalCompositeOperation = "screen";
@@ -147,7 +190,7 @@
           const g = ctx.createRadialGradient(px, py, 0, px, py, rad);
           g.addColorStop(0, p.color);
           g.addColorStop(1, "transparent");
-          ctx.globalAlpha = 0.24;
+          ctx.globalAlpha = shaderId === "shader:starfield" ? 0.14 : 0.24;
           ctx.fillStyle = g;
           ctx.fillRect(px - rad, py - rad, rad * 2, rad * 2);
         }
