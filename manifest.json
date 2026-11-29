@@ -27,7 +27,8 @@
     "https://steamcharts.com/*",
     "https://api.steampowered.com/*",
     "https://wallhaven.cc/*",
-    "https://*.wallhaven.cc/*"
+    "https://*.wallhaven.cc/*",
+    "https://efxuspzrbziqdwkxbuam.supabase.co/*"
   ],
   "web_accessible_resources": [
     {

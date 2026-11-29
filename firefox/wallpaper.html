@@ -24,7 +24,8 @@
         </div>
 
         <nav class="csx-wp-tabs" role="tablist" aria-label="Wallpaper sections">
-          <button type="button" class="csx-wp-tab is-active" data-tab="workshop" role="tab" aria-selected="true" id="tab-workshop">Мастерская</button>
+          <button type="button" class="csx-wp-tab is-active" data-tab="community" role="tab" aria-selected="true" id="tab-community">Сообщество</button>
+          <button type="button" class="csx-wp-tab" data-tab="workshop" role="tab" aria-selected="false" id="tab-workshop">Мастерская</button>
           <button type="button" class="csx-wp-tab" data-tab="library" role="tab" aria-selected="false" id="tab-library">Мои обои</button>
           <button type="button" class="csx-wp-tab" data-tab="fx" role="tab" aria-selected="false" id="tab-fx">Вид и FX</button>
         </nav>
@@ -40,8 +41,100 @@
 
       <div class="csx-wp-layout">
         <main class="csx-wp-main">
+          <!-- COMMUNITY TAB (PRIMARY) -->
+          <section class="csx-wp-pane" data-pane="community">
+            <div class="csx-wp-toolbar">
+              <div class="csx-wp-search-box">
+                <input type="search" id="cm-search" class="csx-wp-input" placeholder="Поиск обоев сообщества или 8-значный код...">
+                <button type="button" id="cm-search-btn" class="csx-wp-btn csx-wp-btn-secondary">Найти</button>
+                <button type="button" id="cm-open-publish" class="csx-wp-btn csx-wp-btn-primary">+ Опубликовать</button>
+              </div>
+              <div class="csx-wp-filters">
+                <div class="csx-wp-chips" id="cm-cats"></div>
+                <div class="csx-wp-sort-group" id="cm-sort">
+                  <button type="button" class="csx-wp-seg is-active" data-sort="popular" id="cm-sort-popular">Популярные</button>
+                  <button type="button" class="csx-wp-seg" data-sort="newest" id="cm-sort-newest">Новые</button>
+                  <button type="button" class="csx-wp-seg" data-sort="likes" id="cm-sort-likes">Лайки</button>
+                  <button type="button" class="csx-wp-seg" data-sort="random" id="cm-sort-random">Случайные</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="csx-wp-publish-card" id="cm-publish-box" hidden>
+              <div class="csx-wp-section-head compact">
+                <h2 id="pub-heading">Опубликовать свои обои</h2>
+                <button type="button" id="pub-close" class="csx-wp-ghost-btn">Закрыть</button>
+              </div>
+
+              <div class="csx-wp-pub-grid">
+                <div class="csx-wp-field">
+                  <label for="pub-title" class="csx-wp-field-label" id="pub-lbl-title">Название</label>
+                  <input type="text" id="pub-title" class="csx-wp-input" maxlength="60" placeholder="Например: Mirage Neon Smoke">
+                </div>
+                <div class="csx-wp-field">
+                  <label for="pub-author" class="csx-wp-field-label" id="pub-lbl-author">Автор</label>
+                  <input type="text" id="pub-author" class="csx-wp-input" maxlength="28" placeholder="Ваш ник (например: Ponchik)">
+                </div>
+                <div class="csx-wp-field">
+                  <label for="pub-cat" class="csx-wp-field-label" id="pub-lbl-cat">Категория</label>
+                  <select id="pub-cat" class="csx-wp-select full">
+                    <option value="cs2">CS2</option>
+                    <option value="gaming">Игры</option>
+                    <option value="anime">Аниме</option>
+                    <option value="cyber">Киберпанк</option>
+                    <option value="space">Космос</option>
+                    <option value="abstract">Абстракция</option>
+                    <option value="minimal">Минимал</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="csx-wp-field">
+                <span class="csx-wp-field-label" id="pub-lbl-vis">Видимость</span>
+                <div class="csx-wp-vis-group" id="pub-vis-group">
+                  <label class="csx-wp-vis-opt is-active">
+                    <input type="radio" name="pub-vis" value="public" checked hidden>
+                    <strong id="pub-vis-pub-t">Публичные</strong>
+                    <span id="pub-vis-pub-d">Видны всем в ленте «Сообщество»</span>
+                  </label>
+                  <label class="csx-wp-vis-opt">
+                    <input type="radio" name="pub-vis" value="unlisted" hidden>
+                    <strong id="pub-vis-unl-t">По коду</strong>
+                    <span id="pub-vis-unl-d">Скрыты из ленты, доступ по 8-значному коду</span>
+                  </label>
+                  <label class="csx-wp-vis-opt">
+                    <input type="radio" name="pub-vis" value="private" hidden>
+                    <strong id="pub-vis-pri-t">Приватные</strong>
+                    <span id="pub-vis-pri-d">Видны только вам в «Моих публикациях»</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="csx-wp-pub-source">
+                <label class="csx-wp-pub-file-btn" id="pub-file-wrap">
+                  <input type="file" id="pub-file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,video/mp4,video/webm" hidden>
+                  <span id="pub-file-label">Выбрать файл (до 15 МБ)</span>
+                </label>
+                <input type="url" id="pub-url" class="csx-wp-input" placeholder="Или прямая HTTPS-ссылка (https://...)">
+                <button type="button" id="pub-use-current" class="csx-wp-btn csx-wp-btn-secondary">Взять текущие</button>
+                <button type="button" id="pub-submit" class="csx-wp-btn csx-wp-btn-primary">Опубликовать</button>
+              </div>
+              <p class="csx-wp-msg" id="pub-msg"></p>
+            </div>
+
+            <div class="csx-wp-section-head">
+              <h2 id="cm-title">Обои от сообщества</h2>
+              <span class="csx-wp-muted" id="cm-status"></span>
+            </div>
+            <div class="csx-wp-grid" id="cm-grid"></div>
+            <div class="csx-wp-empty" id="cm-empty" hidden></div>
+            <div class="csx-wp-more-wrap">
+              <button type="button" class="csx-wp-btn csx-wp-btn-secondary" id="cm-more" hidden>Загрузить ещё</button>
+            </div>
+          </section>
+
           <!-- WORKSHOP TAB -->
-          <section class="csx-wp-pane" data-pane="workshop">
+          <section class="csx-wp-pane" data-pane="workshop" hidden>
             <div class="csx-wp-toolbar">
               <div class="csx-wp-search-box">
                 <input type="search" id="ws-search" class="csx-wp-input" placeholder="Поиск в Wallhaven (например: cs2, mirage, anime, neon)...">
@@ -118,6 +211,13 @@
 
             <div class="csx-wp-grid" id="lib-grid"></div>
             <div class="csx-wp-empty" id="lib-empty">Пока нет сохранённых обоев — выбери в Мастерской или загрузи с компьютера.</div>
+
+            <div class="csx-wp-section-head" id="my-pub-head" style="margin-top: 10px;">
+              <h2 id="my-pub-title">Мои публикации</h2>
+              <span class="csx-wp-muted" id="my-pub-status"></span>
+            </div>
+            <div class="csx-wp-grid" id="my-pub-grid"></div>
+            <div class="csx-wp-empty" id="my-pub-empty" hidden>Вы ещё не публиковали свои обои.</div>
           </section>
 
           <!-- APPEARANCE & FX TAB -->
@@ -232,6 +332,7 @@
 
     <script src="/firefox/wallpaper-db.js"></script>
     <script src="/firefox/wallpaper-fx.js"></script>
+    <script src="/firefox/wallpaper-community.js"></script>
     <script src="/firefox/wallpaper.js"></script>
   </body>
 </html>

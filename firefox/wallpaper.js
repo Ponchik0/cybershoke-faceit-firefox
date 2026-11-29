@@ -46,9 +46,20 @@
 
   const I18N = {
     ru: {
+      tabCommunity: "Сообщество",
       tabWorkshop: "Мастерская",
       tabLibrary: "Мои обои",
       tabFx: "Вид и FX",
+      cmTitle: "Обои от сообщества",
+      cmPublishBtn: "+ Опубликовать",
+      cmMore: "Загрузить ещё",
+      cmEmpty: "По этому запросу обоев пока нет — станьте первым, кто опубликует!",
+      cmSearchPlaceholder: "Поиск обоев сообщества или 8-значный код...",
+      myPubTitle: "Мои публикации",
+      myPubEmpty: "Вы ещё не публиковали свои обои.",
+      visPublic: "Публичные",
+      visUnlisted: "По коду",
+      visPrivate: "Приватные",
       onFaceit: "На FACEIT",
       searchPlaceholder: "Поиск в Wallhaven (cs2, mirage, anime, neon)...",
       searchBtn: "Найти",
@@ -100,9 +111,20 @@
       sortRandom: "Случайные"
     },
     uk: {
+      tabCommunity: "Спільнота",
       tabWorkshop: "Майстерня",
       tabLibrary: "Мої шпалери",
       tabFx: "Вигляд та FX",
+      cmTitle: "Шпалери від спільноти",
+      cmPublishBtn: "+ Опублікувати",
+      cmMore: "Завантажити ще",
+      cmEmpty: "За цим запитом шпалер поки немає — станьте першим, хто опублікує!",
+      cmSearchPlaceholder: "Пошук шпалер спільноти або 8-значний код...",
+      myPubTitle: "Мої публікації",
+      myPubEmpty: "Ви ще не публікували свої шпалери.",
+      visPublic: "Публічні",
+      visUnlisted: "За кодом",
+      visPrivate: "Приватні",
       onFaceit: "На FACEIT",
       searchPlaceholder: "Пошук у Wallhaven (cs2, mirage, anime, neon)...",
       searchBtn: "Знайти",
@@ -154,9 +176,20 @@
       sortRandom: "Випадкові"
     },
     en: {
+      tabCommunity: "Community",
       tabWorkshop: "Workshop",
       tabLibrary: "My Wallpapers",
       tabFx: "Appearance & FX",
+      cmTitle: "Community Wallpapers",
+      cmPublishBtn: "+ Publish",
+      cmMore: "Load more",
+      cmEmpty: "No community wallpapers found yet — be the first to publish!",
+      cmSearchPlaceholder: "Search community wallpapers or 8-char code...",
+      myPubTitle: "My Publications",
+      myPubEmpty: "You haven't published any wallpapers yet.",
+      visPublic: "Public",
+      visUnlisted: "Unlisted (code)",
+      visPrivate: "Private",
       onFaceit: "On FACEIT",
       searchPlaceholder: "Search Wallhaven (cs2, mirage, anime, neon)...",
       searchBtn: "Search",
@@ -221,6 +254,13 @@
   let wsPage = 1;
   let wsLastPage = 1;
   let wsLoading = false;
+  let cmCat = "all";
+  let cmSort = "popular";
+  let cmQuery = "";
+  let cmOffset = 0;
+  let cmLoading = false;
+  let pubFile = null;
+  let likedIds = new Set();
   const downloading = new Set();
   let stageMediaEl = null;
   let stageObjUrl = null;
@@ -264,9 +304,17 @@
 
   function applyStaticStrings() {
     document.documentElement.lang = locale;
+    $("tab-community").textContent = t("tabCommunity");
     $("tab-workshop").textContent = t("tabWorkshop");
     $("tab-library").textContent = t("tabLibrary");
     $("tab-fx").textContent = t("tabFx");
+    $("cm-title").textContent = t("cmTitle");
+    $("cm-open-publish").textContent = t("cmPublishBtn");
+    $("cm-more").textContent = t("cmMore");
+    $("cm-search").placeholder = t("cmSearchPlaceholder");
+    $("cm-search-btn").textContent = t("searchBtn");
+    $("my-pub-title").textContent = t("myPubTitle");
+    $("my-pub-empty").textContent = t("myPubEmpty");
     $("wp-enable-label").textContent = t("onFaceit");
     $("ws-search").placeholder = t("searchPlaceholder");
     $("ws-search-btn").textContent = t("searchBtn");
@@ -1114,6 +1162,295 @@
     });
   }
 
+  function renderCommunityCategories() {
+    const wrap = $("cm-cats");
+    if (!wrap) return;
+    wrap.textContent = "";
+    for (const cat of CATEGORIES) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "csx-wp-chip";
+      btn.classList.toggle("is-active", cat.id === cmCat);
+      btn.textContent = cat[locale] || cat.en;
+      btn.addEventListener("click", () => {
+        cmCat = cat.id;
+        renderCommunityCategories();
+        void loadCommunity(false);
+      });
+      wrap.appendChild(btn);
+    }
+  }
+
+  function setPubMsg(text, type = "") {
+    const el = $("pub-msg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = `csx-wp-msg ${type}`.trim();
+  }
+
+  function communityRowToCatalogItem(row) {
+    const isShader = row.media_type === "shader" || String(row.media_url).startsWith("shader:");
+    return {
+      id: isShader ? row.media_url : `cm_${row.id}`,
+      kind: isShader ? "shader" : row.media_type || "image",
+      shaderId: isShader ? row.media_url : undefined,
+      url: row.media_url,
+      thumb: isShader
+        ? ""
+        : row.thumb_url || (row.media_type !== "video" ? row.media_url : ""),
+      title: row.title,
+      sub: `by ${row.author_name || "Anonymous"} · ↓${row.installs || 0}`
+    };
+  }
+
+  function buildCommunityCard(row, { isMine = false } = {}) {
+    const item = communityRowToCatalogItem(row);
+    const card = buildCatalogCard(item, { isLibrary: false });
+
+    const origTrigger = () => {
+      void installFromCatalogItem(item, card).then(() => {
+        if (!row.isSeed) void globalThis.CsxWpCommunity?.incStat(row.id, "installs");
+      });
+    };
+    card.onclick = null;
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("button, select, option")) return;
+      origTrigger();
+    });
+
+    const topActions = document.createElement("div");
+    topActions.className = "csx-wp-card-actions-top";
+
+    const likeBtn = document.createElement("button");
+    likeBtn.type = "button";
+    likeBtn.className = "csx-wp-like-btn";
+    let likes = Number(row.likes || 0);
+    const isLiked = likedIds.has(row.id);
+    if (isLiked) likeBtn.classList.add("is-liked");
+    likeBtn.textContent = `♥ ${likes}`;
+    likeBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (likedIds.has(row.id)) return;
+      likedIds.add(row.id);
+      likes += 1;
+      likeBtn.classList.add("is-liked");
+      likeBtn.textContent = `♥ ${likes}`;
+      await globalThis.CsxWpCommunity?.markLiked(row.id);
+      if (!row.isSeed) void globalThis.CsxWpCommunity?.incStat(row.id, "likes");
+    });
+    topActions.appendChild(likeBtn);
+
+    if (isMine) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "csx-wp-card-del";
+      del.style.position = "static";
+      del.textContent = "×";
+      del.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!del.dataset.sure) {
+          del.dataset.sure = "1";
+          del.classList.add("sure");
+          del.textContent = t("clearSure");
+          setTimeout(() => {
+            delete del.dataset.sure;
+            del.classList.remove("sure");
+            del.textContent = "×";
+          }, 2600);
+          return;
+        }
+        try {
+          await globalThis.CsxWpCommunity.remove(row.id);
+          await Promise.all([loadMyPublications(), loadCommunity(false)]);
+        } catch {}
+      });
+      topActions.appendChild(del);
+    }
+    card.appendChild(topActions);
+
+    if (isMine) {
+      const controls = document.createElement("div");
+      controls.className = "csx-wp-pub-controls";
+
+      const sel = document.createElement("select");
+      sel.className = "csx-wp-vis-select";
+      for (const [val, labelKey] of [
+        ["public", "visPublic"],
+        ["unlisted", "visUnlisted"],
+        ["private", "visPrivate"]
+      ]) {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = t(labelKey);
+        opt.selected = row.visibility === val;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener("change", async (e) => {
+        e.stopPropagation();
+        try {
+          await globalThis.CsxWpCommunity.updateVisibility(row.id, sel.value);
+          void loadCommunity(false);
+        } catch {}
+      });
+
+      const codeBtn = document.createElement("button");
+      codeBtn.type = "button";
+      codeBtn.className = "csx-wp-code-btn";
+      codeBtn.textContent = `#${row.short_code}`;
+      codeBtn.title = "Скопировать код";
+      codeBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        try {
+          await navigator.clipboard.writeText(row.short_code);
+          const old = codeBtn.textContent;
+          codeBtn.textContent = "✓";
+          setTimeout(() => (codeBtn.textContent = old), 1200);
+        } catch {}
+      });
+
+      controls.append(sel, codeBtn);
+      card.appendChild(controls);
+    }
+
+    return card;
+  }
+
+  async function loadCommunity(append = false) {
+    if (cmLoading || !globalThis.CsxWpCommunity) return;
+    cmLoading = true;
+    if (!append) cmOffset = 0;
+
+    const grid = $("cm-grid");
+    const empty = $("cm-empty");
+    const status = $("cm-status");
+    const more = $("cm-more");
+    if (!append) grid.textContent = "";
+    status.textContent = t("loading");
+    empty.hidden = true;
+
+    try {
+      const trimmed = cmQuery.trim();
+      const isCodeQuery = /^[a-f0-9]{8}$/i.test(trimmed) || /^ponchik\d$/i.test(trimmed);
+      if (isCodeQuery && !append) {
+        const byCode = await globalThis.CsxWpCommunity.getByCode(trimmed).catch(() => null);
+        if (byCode) {
+          grid.appendChild(buildCommunityCard(byCode));
+          status.textContent = `#${byCode.short_code}`;
+          more.hidden = true;
+          return;
+        }
+      }
+
+      const { items } = await globalThis.CsxWpCommunity.listPublic({
+        category: cmCat,
+        search: cmQuery,
+        sort: cmSort,
+        limit: 24,
+        offset: cmOffset
+      });
+
+      for (const row of items) {
+        grid.appendChild(buildCommunityCard(row));
+      }
+      cmOffset += items.length;
+      more.hidden = items.length < 24;
+      status.textContent = grid.children.length > 0 ? `${grid.children.length}` : "";
+      if (grid.children.length === 0) {
+        empty.textContent = t("cmEmpty");
+        empty.hidden = false;
+      }
+    } catch {
+      if (grid.children.length === 0) {
+        empty.textContent = t("cmEmpty");
+        empty.hidden = false;
+      }
+    } finally {
+      cmLoading = false;
+    }
+  }
+
+  async function loadMyPublications() {
+    const grid = $("my-pub-grid");
+    const empty = $("my-pub-empty");
+    const status = $("my-pub-status");
+    if (!grid || !globalThis.CsxWpCommunity) return;
+    try {
+      const items = await globalThis.CsxWpCommunity.listMine();
+      grid.textContent = "";
+      for (const row of items) {
+        grid.appendChild(buildCommunityCard(row, { isMine: true }));
+      }
+      status.textContent = items.length > 0 ? `${items.length}` : "";
+      empty.hidden = items.length > 0;
+    } catch {
+      grid.textContent = "";
+      status.textContent = "";
+      empty.hidden = false;
+    }
+  }
+
+  async function handlePublishSubmit() {
+    if (!globalThis.CsxWpCommunity) return;
+    const title = $("pub-title").value.trim();
+    const author = $("pub-author").value.trim() || "Anonymous";
+    const category = $("pub-cat").value;
+    const visibility = document.querySelector('input[name="pub-vis"]:checked')?.value || "public";
+    let mediaUrl = $("pub-url").value.trim();
+    let mediaType = "image";
+
+    if (title.length < 2) {
+      setPubMsg("Введите название (минимум 2 символа)", "err");
+      return;
+    }
+
+    const submitBtn = $("pub-submit");
+    submitBtn.disabled = true;
+    setPubMsg("Публикация...", "");
+
+    try {
+      if (pubFile) {
+        setPubMsg("Загрузка файла...", "");
+        mediaUrl = await globalThis.CsxWpCommunity.uploadFile(pubFile);
+        mediaType = detectKindFromMimeOrUrl(pubFile.type, pubFile.name) || "image";
+      } else if (mediaUrl) {
+        if (!mediaUrl.startsWith("https://") && !mediaUrl.startsWith("shader:")) {
+          throw new Error("Укажите HTTPS-ссылку или выберите файл");
+        }
+        mediaType = mediaUrl.startsWith("shader:")
+          ? "shader"
+          : detectKindFromMimeOrUrl("", mediaUrl) || "image";
+      } else {
+        throw new Error("Выберите файл, вставьте HTTPS-ссылку или нажмите «Взять текущие»");
+      }
+
+      const created = await globalThis.CsxWpCommunity.publish({
+        title,
+        authorName: author,
+        mediaUrl,
+        mediaType,
+        category,
+        visibility
+      });
+
+      pubFile = null;
+      $("pub-file").value = "";
+      $("pub-file-wrap").classList.remove("has-file");
+      $("pub-file-label").textContent = "Выбрать файл (до 15 МБ)";
+      $("pub-title").value = "";
+      $("pub-url").value = "";
+
+      setPubMsg(
+        `Опубликовано! Код обоев: #${created.short_code} (видимость: ${created.visibility})`,
+        "ok"
+      );
+      await Promise.all([loadCommunity(false), loadMyPublications()]);
+    } catch (err) {
+      setPubMsg(err?.message || "Ошибка публикации", "err");
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
   function bindEvents() {
     document.querySelectorAll(".csx-wp-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1277,15 +1614,89 @@
       syncStageVisuals();
       saveFxSoon();
     });
+
+    // Community & Publish bindings
+    $("cm-search-btn")?.addEventListener("click", () => {
+      cmQuery = $("cm-search").value.trim();
+      void loadCommunity(false);
+    });
+    $("cm-search")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        cmQuery = $("cm-search").value.trim();
+        void loadCommunity(false);
+      }
+    });
+    document.querySelectorAll("#cm-sort .csx-wp-seg").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        cmSort = btn.dataset.sort;
+        document.querySelectorAll("#cm-sort .csx-wp-seg").forEach((b) =>
+          b.classList.toggle("is-active", b === btn)
+        );
+        void loadCommunity(false);
+      });
+    });
+    $("cm-more")?.addEventListener("click", () => void loadCommunity(true));
+    $("cm-open-publish")?.addEventListener("click", () => {
+      const box = $("cm-publish-box");
+      if (box) box.hidden = !box.hidden;
+    });
+    $("pub-close")?.addEventListener("click", () => {
+      const box = $("cm-publish-box");
+      if (box) box.hidden = true;
+    });
+    document.querySelectorAll("#pub-vis-group .csx-wp-vis-opt").forEach((label) => {
+      label.addEventListener("click", () => {
+        document.querySelectorAll("#pub-vis-group .csx-wp-vis-opt").forEach((el) =>
+          el.classList.toggle("is-active", el === label)
+        );
+      });
+    });
+    $("pub-file")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0] || null;
+      pubFile = file;
+      const wrap = $("pub-file-wrap");
+      const lbl = $("pub-file-label");
+      if (file) {
+        wrap?.classList.add("has-file");
+        if (lbl) lbl.textContent = file.name.slice(0, 28);
+      } else {
+        wrap?.classList.remove("has-file");
+        if (lbl) lbl.textContent = "Выбрать файл (до 15 МБ)";
+      }
+    });
+    $("pub-use-current")?.addEventListener("click", () => {
+      if (!activeMeta) {
+        setPubMsg("Сначала выберите обои", "err");
+        return;
+      }
+      if (activeMeta.kind === "shader") {
+        $("pub-url").value = activeMeta.shaderId || activeMeta.id || "";
+      } else if (String(activeMeta.src || "").startsWith("https://")) {
+        $("pub-url").value = activeMeta.src;
+      } else {
+        setPubMsg("Локальный файл с ПК прикрепите через «Выбрать файл»", "err");
+        return;
+      }
+      if (!$("pub-title").value.trim() && activeMeta.title) {
+        $("pub-title").value = activeMeta.title;
+      }
+      setPubMsg("Текущие обои подставлены", "ok");
+    });
+    $("pub-submit")?.addEventListener("click", () => void handlePublishSubmit());
   }
 
   async function init() {
-    const [syncData, localData] = await Promise.all([
+    const [syncData, localData, savedAuthor, savedLikes] = await Promise.all([
       api.storage.sync.get("settings").catch(() => ({})),
       api.storage.local
         .get(["csxWpEnabled", "csxWpMeta", "csxWpThumb", "csxWpOpts", "csxWpFx", "csxWpRot"])
-        .catch(() => ({}))
+        .catch(() => ({})),
+      globalThis.CsxWpCommunity?.getAuthorName().catch(() => ""),
+      globalThis.CsxWpCommunity?.getLikedIds().catch(() => new Set())
     ]);
+
+    if (savedLikes instanceof Set) likedIds = savedLikes;
+    if ($("pub-author") && savedAuthor) $("pub-author").value = savedAuthor;
 
     const rawLang = syncData?.settings?.values?.language;
     locale = resolveLocale(rawLang && rawLang !== "auto" ? rawLang : "");
@@ -1299,12 +1710,19 @@
     $("lib-rot").value = String(Number(localData.csxWpRot?.every || 0));
 
     applyStaticStrings();
+    renderCommunityCategories();
     renderCategoryChips();
     syncOptControls();
     syncFxControls();
     bindEvents();
 
-    await Promise.all([renderLibrary(), loadCurated(), checkWallhavenPermission()]);
+    await Promise.all([
+      loadCommunity(false),
+      loadMyPublications(),
+      renderLibrary(),
+      loadCurated(),
+      checkWallhavenPermission()
+    ]);
     void renderStage();
     void loadWallhaven(false);
   }
