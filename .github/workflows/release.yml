@@ -137,29 +137,17 @@ jobs:
           TAG="v${VERSION}"
           SIGNED="${{ steps.sign.outputs.signed }}"
 
-          if [ "$SIGNED" = "true" ]; then
-            SIGN_NOTE="✅ **Подписанный \`.xpi\` (AMO Unlisted):** устанавливается напрямую в Firefox и Zen Browser и автоматически обновляется через GitHub \`updates.json\`."
-          else
-            SIGN_NOTE="ℹ️ **Неподписанный билд:** для обычного Firefox/Zen используйте временную загрузку через \`about:debugging\` (или отключите \`xpinstall.signatures.required\` в Firefox Dev/Nightly/ESR). Для автоматической подписи добавьте секреты \`AMO_JWT_ISSUER\` и \`AMO_JWT_SECRET\`."
-          fi
-
-          NOTES=$(cat <<EOF
-          ### CYBERSHOKE Enhancer для Firefox / Zen — \`v${VERSION}\`
-
-          - Базовая версия Chrome Web Store: \`v${UPSTREAM}\`
-          - ${SIGN_NOTE}
-
-          #### Файлы релиза
-          - \`cybershoke-faceit-firefox-${VERSION}.xpi\` — пакет расширения для Firefox / Zen
-          - \`cybershoke-faceit-firefox-${VERSION}.zip\` — архив для распаковки / \`about:debugging\`
-          EOF
-          )
+          node scripts/release-notes.mjs \
+            --version "$VERSION" \
+            --upstream "$UPSTREAM" \
+            --signed "$SIGNED" \
+            --out dist/release-notes.md
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.xpi dist/*.zip --clobber
-            gh release edit "$TAG" --notes "$NOTES"
+            gh release edit "$TAG" --notes-file dist/release-notes.md
           else
             gh release create "$TAG" dist/*.xpi dist/*.zip \
               --title "CYBERSHOKE Firefox / Zen v${VERSION}" \
-              --notes "$NOTES"
+              --notes-file dist/release-notes.md
           fi

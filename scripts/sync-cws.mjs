@@ -13,6 +13,7 @@ const PRESERVE_ROOT_ENTRIES = new Set([
   ".gitignore",
   "README.md",
   "README_RU.txt",
+  "CHANGELOG.md",
   "cws-state.json",
   "dist",
   "firefox",

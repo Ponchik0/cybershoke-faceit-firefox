@@ -331,12 +331,16 @@ html, body {
 .csx-wp-btn {
   appearance: none;
   border: 0;
-  height: 38px;
-  padding: 0 16px;
+  min-height: 38px;
+  padding: 6px 16px;
   border-radius: 8px;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;

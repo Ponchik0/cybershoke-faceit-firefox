@@ -26,7 +26,7 @@
       hourAgo: "{n} ч назад",
       checkBtn: "Проверить",
       installBtn: "Установить v{version}",
-      downloadBtn: "Обновить до v{version}",
+      downloadBtn: "Обновить · v{version}",
       openGithub: "GitHub",
       close: "Закрыть",
       wallpaperBtn: "Обои FACEIT"
@@ -47,7 +47,7 @@
       hourAgo: "{n} год тому",
       checkBtn: "Перевірити",
       installBtn: "Встановити v{version}",
-      downloadBtn: "Оновити до v{version}",
+      downloadBtn: "Оновити · v{version}",
       openGithub: "GitHub",
       close: "Закрити",
       wallpaperBtn: "Шпалери FACEIT"
@@ -68,7 +68,7 @@
       hourAgo: "{n}h ago",
       checkBtn: "Check updates",
       installBtn: "Install v{version}",
-      downloadBtn: "Update to v{version}",
+      downloadBtn: "Update · v{version}",
       openGithub: "GitHub",
       close: "Close",
       wallpaperBtn: "FACEIT Wallpapers"
@@ -540,8 +540,7 @@
 
     const recheckBtn = document.createElement("button");
     recheckBtn.type = "button";
-    recheckBtn.className = "csx-ff-opt-btn csx-ff-opt-btn--gh";
-    recheckBtn.appendChild(createRefreshIcon(13));
+    recheckBtn.className = "csx-ff-opt-btn csx-ff-opt-btn--recheck";
     recheckBtn.addEventListener("click", () => void triggerCheck());
 
     const ghBtn = document.createElement("button");
@@ -592,9 +591,12 @@
         recheckBtn.hidden = true;
       }
 
+      recheckBtn.replaceChildren();
+      const recheckIcon = createRefreshIcon(13);
+      if (checking) recheckIcon.classList.add("csx-ff-spin");
+      recheckBtn.append(recheckIcon, document.createTextNode(t("checkBtn")));
       recheckBtn.disabled = checking;
       recheckBtn.title = t("checkBtn");
-      recheckBtn.firstElementChild?.classList.toggle("csx-ff-spin", checking);
       ghBtn.title = t("openGithub");
       wpLabel.textContent = t("wallpaperBtn");
     }

@@ -94,7 +94,7 @@
   position: absolute;
   left: 0;
   top: calc(100% + 8px);
-  width: 256px;
+  width: 272px;
   max-width: calc(100vw - 32px);
   padding: 12px;
   border-radius: 8px;
@@ -193,12 +193,18 @@
 .csx-ff-btn {
   appearance: none;
   border: 0;
-  height: 32px;
-  padding: 0 12px;
+  min-height: 32px;
+  padding: 6px 12px;
   border-radius: 6px;
   font: inherit;
   font-size: 12.5px;
   font-weight: 500;
+  line-height: 1.2;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -270,6 +276,7 @@
 
 .csx-ff-opt-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
@@ -277,12 +284,18 @@
 .csx-ff-opt-btn {
   appearance: none;
   border: 0;
-  height: 30px;
-  padding: 0 11px;
+  min-height: 30px;
+  padding: 5px 10px;
   border-radius: 6px;
   font: inherit;
   font-size: 12.5px;
   font-weight: 500;
+  line-height: 1.2;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -307,13 +320,25 @@
 }
 
 .csx-ff-opt-btn--install {
-  flex: 1 1 auto;
+  flex: 1 1 100%;
+  min-height: 32px;
+  padding: 6px 10px;
   background: #6080ff;
   color: #ffffff;
 }
 
 .csx-ff-opt-btn--install:hover:not(:disabled) {
   background: #7a93ff;
+}
+
+.csx-ff-opt-btn--recheck {
+  flex: 1 1 auto;
+  background: rgba(145, 175, 253, 0.08);
+  color: #d3ddeb;
+}
+
+.csx-ff-opt-btn--recheck:hover:not(:disabled) {
+  background: rgba(145, 175, 253, 0.15);
 }
 
 .csx-ff-opt-btn--gh {
