@@ -417,3 +417,58 @@
     transform: rotate(360deg);
   }
 }
+
+/* ==========================================================================
+   Firefox / Zen fixes for upstream Chromium-only sliders & scrollbars
+   ========================================================================== */
+
+html,
+body,
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(104, 117, 161, 0.42) transparent;
+}
+
+input[type="range"] {
+  appearance: none;
+  -moz-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(81, 95, 135, 0.48);
+  border: 1px solid rgba(104, 117, 161, 0.18);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4b6bff 0%, #7a93ff 100%);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #6080ff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+input[type="range"]:hover::-moz-range-thumb {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px rgba(96, 128, 255, 0.25);
+}
+
+input[type="range"]:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 5px rgba(96, 128, 255, 0.35);
+}
+
+input[type="range"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
