@@ -1,0 +1,164 @@
+name: Release Firefox XPI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "manifest.json"
+      - "cws-state.json"
+      - "firefox/**"
+      - "content-scripts/**"
+      - "background.js"
+      - "popup.*"
+      - "options.*"
+      - "pet-viewer.*"
+      - "replay/**"
+      - "i18n/**"
+      - "_locales/**"
+      - "icons/**"
+  workflow_dispatch:
+    inputs:
+      force_republish:
+        description: "Overwrite existing release for current version"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Read extension version
+        id: meta
+        run: |
+          VERSION=$(node -p "JSON.parse(require('fs').readFileSync('manifest.json','utf8')).version")
+          UPSTREAM=$(node -p "JSON.parse(require('fs').readFileSync('cws-state.json','utf8')).upstreamVersion")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "upstream=$UPSTREAM" >> "$GITHUB_OUTPUT"
+
+      - name: Check if release already exists
+        id: check_rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.meta.outputs.version }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Skip if release exists and force_republish is false
+        if: steps.check_rel.outputs.exists == 'true' && inputs.force_republish != true
+        run: |
+          echo "Release v${{ steps.meta.outputs.version }} already exists. Bump manifest/cws-state version or run with force_republish=true."
+          exit 0
+
+      - name: Apply Firefox patch & stage files
+        if: steps.check_rel.outputs.exists == 'false' || inputs.force_republish == true
+        run: |
+          node scripts/apply-firefox-patch.mjs
+          node scripts/package-xpi.mjs --stage-only
+
+      - name: Lint staged extension
+        if: steps.check_rel.outputs.exists == 'false' || inputs.force_republish == true
+        run: |
+          npx --yes web-ext lint --self-hosted --source-dir dist/unpacked
+
+      - name: Sign XPI via Mozilla AMO (optional, when secrets are configured)
+        id: sign
+        if: steps.check_rel.outputs.exists == 'false' || inputs.force_republish == true
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -n "$AMO_JWT_ISSUER" ] && [ -n "$AMO_JWT_SECRET" ]; then
+            echo "AMO secrets found; signing unlisted XPI..."
+            if npx --yes web-ext sign \
+              --source-dir dist/unpacked \
+              --artifacts-dir dist/signed \
+              --channel=unlisted \
+              --api-key="$AMO_JWT_ISSUER" \
+              --api-secret="$AMO_JWT_SECRET"; then
+              SIGNED_FILE=$(ls dist/signed/*.xpi | head -n 1)
+              echo "signed=true" >> "$GITHUB_OUTPUT"
+              echo "signed_file=$SIGNED_FILE" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::AMO signing failed; falling back to unsigned XPI build."
+              echo "signed=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "AMO secrets not configured; packaging unsigned XPI + ZIP."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Package XPI/ZIP and update updates.json
+        if: steps.check_rel.outputs.exists == 'false' || inputs.force_republish == true
+        run: |
+          if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
+            node scripts/package-xpi.mjs --update-manifest --signed-xpi "${{ steps.sign.outputs.signed_file }}"
+          else
+            node scripts/package-xpi.mjs --update-manifest
+          fi
+
+      - name: Commit updates.json and cws-state.json
+        if: steps.check_rel.outputs.exists == 'false' || inputs.force_republish == true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.json cws-state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): publish v${{ steps.meta.outputs.version }} [skip ci]"
+            git push origin main
+          fi
+
+      - name: Create or update GitHub Release
+        if: steps.check_rel.outputs.exists == 'false' || inputs.force_republish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          UPSTREAM="${{ steps.meta.outputs.upstream }}"
+          TAG="v${VERSION}"
+          SIGNED="${{ steps.sign.outputs.signed }}"
+
+          if [ "$SIGNED" = "true" ]; then
+            SIGN_NOTE="✅ **Подписанный \`.xpi\` (AMO Unlisted):** устанавливается напрямую в Firefox и Zen Browser и автоматически обновляется через GitHub \`updates.json\`."
+          else
+            SIGN_NOTE="ℹ️ **Неподписанный билд:** для обычного Firefox/Zen используйте временную загрузку через \`about:debugging\` (или отключите \`xpinstall.signatures.required\` в Firefox Dev/Nightly/ESR). Для автоматической подписи добавьте секреты \`AMO_JWT_ISSUER\` и \`AMO_JWT_SECRET\`."
+          fi
+
+          NOTES=$(cat <<EOF
+          ### CYBERSHOKE Enhancer для Firefox / Zen — \`v${VERSION}\`
+
+          - Базовая версия Chrome Web Store: \`v${UPSTREAM}\`
+          - ${SIGN_NOTE}
+
+          #### Файлы релиза
+          - \`cybershoke-faceit-firefox-${VERSION}.xpi\` — пакет расширения для Firefox / Zen
+          - \`cybershoke-faceit-firefox-${VERSION}.zip\` — архив для распаковки / \`about:debugging\`
+          EOF
+          )
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.xpi dist/*.zip --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" dist/*.xpi dist/*.zip \
+              --title "CYBERSHOKE Firefox / Zen v${VERSION}" \
+              --notes "$NOTES"
+          fi

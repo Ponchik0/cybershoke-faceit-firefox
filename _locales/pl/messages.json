@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "CYBERSHOKE Enhancer - FACEIT & Steam",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Ulepszenie FACEIT i Steam dla CS2: ELO drużyn i balans meczu, forma graczy, mapy w veto, bany znajomych i gabloty Steam.",
+    "description": "Extension description in the store and on the extensions page"
+  }
+}

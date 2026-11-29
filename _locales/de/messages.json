@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "CYBERSHOKE Enhancer - FACEIT & Steam",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "FACEIT- und Steam-Erweiterung für CS2: Team-ELO und Matchbalance, Spielerform, Karten im Veto, Freundes-Banns, Steam-Schaukästen.",
+    "description": "Extension description in the store and on the extensions page"
+  }
+}

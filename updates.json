@@ -1,0 +1,18 @@
+{
+  "addons": {
+    "cybershoke-unofficial@bdiduk-dot.github.io": {
+      "updates": [
+        {
+          "version": "1.0.5.1",
+          "update_link": "https://github.com/bdiduk-dot/cybershoke-faceit-firefox/releases/download/v1.0.5.1/cybershoke-faceit-firefox-1.0.5.1.xpi",
+          "update_hash": "sha256:ab491f0df5c896251430fadb2dee0e5c75136f35e61497cf2ca5e60c2cfbc826",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "128.0"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

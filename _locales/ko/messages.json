@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "CYBERSHOKE Enhancer - FACEIT & Steam",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "CS2용 FACEIT 및 Steam 향상 도구: 팀 ELO와 매치 밸런스, 플레이어 폼, 밴픽 맵 통계, 친구 밴, Steam 진열장.",
+    "description": "Extension description in the store and on the extensions page"
+  }
+}

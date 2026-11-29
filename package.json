@@ -1,0 +1,13 @@
+{
+  "name": "cybershoke-faceit-firefox",
+  "version": "1.0.5.1",
+  "private": true,
+  "type": "module",
+  "description": "Unofficial Firefox / Zen port of CYBERSHOKE Enhancer with GitHub auto-updates and CWS sync",
+  "scripts": {
+    "patch": "node scripts/apply-firefox-patch.mjs",
+    "sync:cws": "node scripts/sync-cws.mjs",
+    "package": "node scripts/package-xpi.mjs",
+    "lint": "node scripts/package-xpi.mjs --stage-only && npx --yes web-ext lint --self-hosted --source-dir dist/unpacked"
+  }
+}

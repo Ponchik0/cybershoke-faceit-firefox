@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "CYBERSHOKE Enhancer - FACEIT & Steam",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "FACEIT 和 Steam 的 CS2 增强扩展：队伍 ELO 和比赛平衡、玩家状态、禁选中的地图数据、好友封禁和 Steam 展柜。",
+    "description": "Extension description in the store and on the extensions page"
+  }
+}
