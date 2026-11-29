@@ -157,6 +157,26 @@ function ensureContentScripts(list = []) {
   return next;
 }
 
+function patchFaceitLevelColors() {
+  const full = path.join(ROOT, "content-scripts/faceit.js");
+  if (!fs.existsSync(full)) return false;
+  const text = fs.readFileSync(full, "utf8");
+  if (text.includes("_csxApplyLvl")) return false;
+
+  const target =
+    "var ui={...si},di=new Set,fi=!1;function pi(e,t){let n=li(e,t),r=n.version!==ui[e].version;return ui[e]=n,r}function M(e){return ui[e]}async function mi(){let e=await l.storage.local.get(ii.map(ci));for(let t of ii)pi(t,e[ci(t)]);return ui}function hi(e,t){if(t===`local`)for(let t of ii){let n=e[ci(t)];if(n&&pi(t,n.newValue)){ai.debug(`config \"${t}\" updated to v${ui[t].version}`);for(let e of di)e(t)}}}";
+
+  const replacement =
+    "var ui={...si},di=new Set,fi=!1,_csxLvl=null;function _csxApplyLvl(e){if(!e||!_csxLvl||_csxLvl.enabled!==!0||!_csxLvl.colors)return e;return{...e,levels:e.levels.map(t=>{let n=_csxLvl.colors[t.level];return typeof n==`string`&&/^#[0-9a-f]{6}$/i.test(n.trim())?{...t,color:n.trim(),colorEnd:n.trim(),glow:t.glow??(t.level>=14?3:0)}:t})}}function pi(e,t){let n=li(e,t),r=n.version!==ui[e].version;return ui[e]=n,r}function M(e){return e===`levels`?_csxApplyLvl(ui[e]):ui[e]}async function mi(){let e=await l.storage.local.get([...ii.map(ci),`csxLevelColors`]);_csxLvl=e.csxLevelColors||null;for(let t of ii)pi(t,e[ci(t)]);return ui}function hi(e,t){if(t===`local`){if(e.csxLevelColors){_csxLvl=e.csxLevelColors.newValue||null;for(let e of di)e(`levels`)}for(let t of ii){let n=e[ci(t)];if(n&&pi(t,n.newValue)){ai.debug(`config \"${t}\" updated to v${ui[t].version}`);for(let e of di)e(t)}}}}";
+
+  if (!text.includes(target)) {
+    throw new Error("patchFaceitLevelColors: target snippet not found in content-scripts/faceit.js");
+  }
+
+  fs.writeFileSync(full, text.replace(target, replacement), "utf8");
+  return true;
+}
+
 export function applyFirefoxPatch() {
   const state = readJson(STATE_PATH);
   const manifest = readJson(MANIFEST_PATH);
@@ -202,6 +222,7 @@ export function applyFirefoxPatch() {
 
   const popupPatched = patchHtmlFile("popup.html");
   const optionsPatched = patchHtmlFile("options.html");
+  const faceitLevelsPatched = patchFaceitLevelColors();
   const metadataRemoved = removeChromeMetadata();
   const warnings = auditBundles();
 
@@ -212,6 +233,7 @@ export function applyFirefoxPatch() {
         addonId: state.addonId,
         popupPatched,
         optionsPatched,
+        faceitLevelsPatched,
         metadataRemoved,
         warnings
       },
