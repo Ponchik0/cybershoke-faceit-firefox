@@ -217,12 +217,12 @@
     );
   }
 
-  const manifestVersion = api.runtime.getManifest()?.version || "1.0.6.1";
+  const manifestVersion = api.runtime.getManifest()?.version || "1.0.6.0";
   let state = {
     status: "idle",
     currentVersion: manifestVersion,
     latestVersion: manifestVersion,
-    upstreamVersion: null,
+    upstreamVersion: "1.0.5",
     signed: null,
     checkedAt: 0,
     updateLink: null,
@@ -540,6 +540,9 @@
     block.className = "csx-ff-options-block";
     block.dataset.csxFfUpdater = "options";
 
+    const versionsLine = document.createElement("div");
+    versionsLine.className = "csx-ff-opt-versions";
+
     const metaLine = document.createElement("div");
     metaLine.className = "csx-ff-opt-meta";
 
@@ -561,7 +564,7 @@
     ghBtn.addEventListener("click", () => openTargetUrl(state.releaseUrl || state.repoUrl));
 
     actions.append(actionBtn, recheckBtn, ghBtn);
-    block.append(metaLine, actions);
+    block.append(versionsLine, metaLine, actions);
     versionBox.append(block);
 
     actionBtn.addEventListener("click", () => {
@@ -574,6 +577,8 @@
 
     function render() {
       const hasUpdate = state.status === "update_available";
+      const cwsVer = state.upstreamVersion || "1.0.5";
+      versionsLine.textContent = `Chrome: v${cwsVer} · by Ponchik: v${state.currentVersion}`;
       metaLine.dataset.status = checking ? "checking" : state.status;
       metaLine.textContent = checking
         ? t("checking")
