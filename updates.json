@@ -55,7 +55,7 @@
         {
           "version": "1.0.6.0",
           "update_link": "https://github.com/Ponchik0/cybershoke-faceit-firefox/releases/download/v1.0.6.0/cybershoke-faceit-firefox-1.0.6.0.xpi",
-          "update_hash": "sha256:46d7371199e4143daad1165c2d93e91ce47a5297a1d1321dd555479885110237",
+          "update_hash": "sha256:e8ce8d576f0e0f47a545f9ed5e349beb6059b94dc340eba2167afa4dc94eab79",
           "applications": {
             "gecko": {
               "strict_min_version": "128.0"
