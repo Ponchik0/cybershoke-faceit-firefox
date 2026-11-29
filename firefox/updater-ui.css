@@ -474,6 +474,88 @@
   color: #d3ddeb;
 }
 
+/* Popup Header Wallpaper Button & Options Studio Button */
+.csx-ff-wp-header-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #576390;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.csx-ff-wp-header-btn:hover {
+  background: rgba(145, 175, 253, 0.12);
+  color: #d3ddeb;
+}
+
+.csx-ff-wp-header-btn:active {
+  transform: scale(0.94);
+}
+
+.csx-ff-wp-header-btn[data-active="true"] {
+  background: rgba(96, 128, 255, 0.14);
+  color: #6080ff;
+}
+
+.csx-ff-wp-header-btn[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5cd48b;
+  box-shadow: 0 0 6px rgba(92, 212, 139, 0.75);
+}
+
+.csx-ff-wp-header-btn:focus-visible,
+.csx-ff-wp-opt-btn:focus-visible {
+  outline: 2px solid #6080ff;
+  outline-offset: 2px;
+}
+
+.csx-ff-wp-opt-btn {
+  appearance: none;
+  border: 1px solid rgba(96, 128, 255, 0.35);
+  background: rgba(96, 128, 255, 0.12);
+  color: #c7d4ff;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  margin-top: 8px;
+  width: 100%;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.csx-ff-wp-opt-btn:hover {
+  background: rgba(96, 128, 255, 0.22);
+  border-color: rgba(122, 147, 255, 0.55);
+  color: #ffffff;
+}
+
+.csx-ff-wp-opt-btn:active {
+  transform: scale(0.98);
+}
+
 @keyframes csx-ff-rotate {
   to {
     transform: rotate(360deg);

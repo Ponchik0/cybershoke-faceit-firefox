@@ -31,8 +31,24 @@ function writeJson(filePath, data) {
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
 }
 
-export function computeVersion(upstreamVersion, ffRevision = 0) {
-  return ffRevision > 0 ? `${upstreamVersion}.${ffRevision}` : upstreamVersion;
+export function compareVersions(a, b) {
+  const pa = String(a).split(".").map(Number);
+  const pb = String(b).split(".").map(Number);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i += 1) {
+    const va = pa[i] ?? 0;
+    const vb = pb[i] ?? 0;
+    if (va !== vb) return va < vb ? -1 : 1;
+  }
+  return 0;
+}
+
+export function computeVersion(upstreamVersion, ffRevision = 0, portBaseVersion = null) {
+  const base =
+    portBaseVersion && compareVersions(portBaseVersion, upstreamVersion) > 0
+      ? portBaseVersion
+      : upstreamVersion;
+  return ffRevision > 0 ? `${base}.${ffRevision}` : base;
 }
 
 function patchHtmlFile(relPath) {
@@ -89,28 +105,79 @@ function auditBundles() {
   return warnings;
 }
 
+function ensureHostPermissions(list = []) {
+  const next = Array.isArray(list) ? [...list] : [];
+  for (const origin of ["https://wallhaven.cc/*", "https://*.wallhaven.cc/*"]) {
+    if (!next.includes(origin)) next.push(origin);
+  }
+  return next;
+}
+
+function ensureWebAccessibleResources(list = []) {
+  const cleaned = (Array.isArray(list) ? list : []).map((entry) => {
+    if (!entry || typeof entry !== "object") return entry;
+    const { use_dynamic_url: _drop, ...rest } = entry;
+    return rest;
+  });
+
+  const hasFrame = cleaned.some(
+    (entry) => Array.isArray(entry?.resources) && entry.resources.includes("firefox/wallpaper-frame.html")
+  );
+  if (!hasFrame) {
+    cleaned.push({
+      resources: ["firefox/wallpaper-frame.html"],
+      matches: ["https://www.faceit.com/*"]
+    });
+  }
+  return cleaned;
+}
+
+function ensureContentScripts(list = []) {
+  const next = Array.isArray(list) ? [...list] : [];
+  const hasScript = (scriptPath) =>
+    next.some((entry) => Array.isArray(entry?.js) && entry.js.includes(scriptPath));
+
+  if (!hasScript("firefox/wallpaper-main.js")) {
+    next.push({
+      matches: ["https://www.faceit.com/*"],
+      run_at: "document_start",
+      js: ["firefox/wallpaper-main.js"],
+      world: "MAIN"
+    });
+  }
+
+  if (!hasScript("firefox/wallpaper-faceit.js")) {
+    next.push({
+      matches: ["https://www.faceit.com/*"],
+      run_at: "document_idle",
+      js: ["firefox/wallpaper-faceit.js"]
+    });
+  }
+
+  return next;
+}
+
 export function applyFirefoxPatch() {
   const state = readJson(STATE_PATH);
   const manifest = readJson(MANIFEST_PATH);
 
-  const targetVersion = computeVersion(state.upstreamVersion, state.ffRevision);
+  const targetVersion = computeVersion(
+    state.upstreamVersion,
+    state.ffRevision,
+    state.portBaseVersion
+  );
   state.version = targetVersion;
 
   for (const key of CHROMIUM_ONLY_MANIFEST_KEYS) {
     delete manifest[key];
   }
 
-  if (Array.isArray(manifest.web_accessible_resources)) {
-    manifest.web_accessible_resources = manifest.web_accessible_resources.map((entry) => {
-      if (!entry || typeof entry !== "object") return entry;
-      const { use_dynamic_url: _drop, ...rest } = entry;
-      return rest;
-    });
-  }
-
   manifest.version = targetVersion;
+  manifest.host_permissions = ensureHostPermissions(manifest.host_permissions);
+  manifest.web_accessible_resources = ensureWebAccessibleResources(manifest.web_accessible_resources);
+  manifest.content_scripts = ensureContentScripts(manifest.content_scripts);
   manifest.background = {
-    scripts: ["firefox/updater-bg.js", "background.js"]
+    scripts: ["firefox/updater-bg.js", "firefox/wallpaper-bg.js", "background.js"]
   };
   manifest.browser_specific_settings = {
     gecko: {

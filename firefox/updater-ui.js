@@ -33,7 +33,8 @@
       downloadBtn: "Обновить до v{version}",
       openGithub: "Открыть GitHub",
       close: "Закрыть",
-      cwsPrefix: "CWS"
+      cwsPrefix: "CWS",
+      wallpaperBtn: "Обои FACEIT · Мастерская"
     },
     uk: {
       portTag: "Firefox / Zen",
@@ -57,7 +58,8 @@
       downloadBtn: "Оновити до v{version}",
       openGithub: "Відкрити GitHub",
       close: "Закрити",
-      cwsPrefix: "CWS"
+      cwsPrefix: "CWS",
+      wallpaperBtn: "Шпалери FACEIT · Майстерня"
     },
     en: {
       portTag: "Firefox / Zen",
@@ -81,7 +83,8 @@
       downloadBtn: "Update to v{version}",
       openGithub: "Open GitHub",
       close: "Close",
-      cwsPrefix: "CWS"
+      cwsPrefix: "CWS",
+      wallpaperBtn: "FACEIT Wallpapers · Studio"
     }
   };
 
@@ -227,6 +230,28 @@
     );
   }
 
+  function createWallpaperIcon(size = 18) {
+    return svgEl(
+      "svg",
+      {
+        width: size,
+        height: size,
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": "1.9",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+        "aria-hidden": "true"
+      },
+      [
+        svgEl("rect", { x: "3", y: "4", width: "18", height: "16", rx: "3" }),
+        svgEl("circle", { cx: "8.5", cy: "9.5", r: "1.5" }),
+        svgEl("path", { d: "m21 16-5-5-8 8" })
+      ]
+    );
+  }
+
   const manifestVersion = api.runtime.getManifest()?.version || "1.0.5";
   let state = {
     status: "idle",
@@ -242,7 +267,24 @@
   };
   let checking = false;
   let popoverOpen = false;
+  let wpEnabled = false;
   const listeners = new Set();
+
+  function openWallpaperStudio() {
+    sendMessage("csx-wp-open-studio").catch(() => {
+      window.open(api.runtime.getURL("firefox/wallpaper.html"), "_blank", "noopener,noreferrer");
+    });
+  }
+
+  async function syncWallpaperFlag() {
+    try {
+      const res = await api.storage.local.get(["csxWpEnabled", "csxWpMeta"]);
+      wpEnabled = Boolean(res?.csxWpEnabled && res?.csxWpMeta);
+      notify();
+    } catch {
+      // Ignore storage read errors.
+    }
+  }
 
   function notify() {
     for (const fn of listeners) fn();
@@ -556,10 +598,43 @@
     render();
   }
 
+  function mountPopupWallpaperButton() {
+    const header = document.querySelector("main header");
+    if (!header || header.querySelector("[data-csx-ff-wp-btn]")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "csx-ff-wp-header-btn";
+    btn.dataset.csxFfWpBtn = "1";
+    btn.appendChild(createWallpaperIcon(19));
+    btn.addEventListener("click", openWallpaperStudio);
+
+    const logoAnchor = header.firstElementChild;
+    if (logoAnchor) logoAnchor.after(btn);
+    else header.prepend(btn);
+
+    const renderWpBtn = () => {
+      btn.dataset.active = String(wpEnabled);
+      btn.title = t("wallpaperBtn");
+      btn.setAttribute("aria-label", t("wallpaperBtn"));
+    };
+    listeners.add(renderWpBtn);
+    renderWpBtn();
+  }
+
   function mountOptionsWidget() {
     const aside = document.querySelector("aside");
     const versionBox = aside?.lastElementChild;
     if (!versionBox || versionBox.querySelector("[data-csx-ff-updater]")) return;
+
+    const wpBtn = document.createElement("button");
+    wpBtn.type = "button";
+    wpBtn.className = "csx-ff-wp-opt-btn";
+    const wpIcon = createWallpaperIcon(15);
+    const wpLabel = document.createElement("span");
+    wpBtn.append(wpIcon, wpLabel);
+    wpBtn.addEventListener("click", openWallpaperStudio);
+    versionBox.appendChild(wpBtn);
 
     const card = document.createElement("div");
     card.className = "csx-ff-options-card";
@@ -643,6 +718,7 @@
       recheckBtn.title = t("checkTitle");
       recheckBtn.firstElementChild?.classList.toggle("csx-ff-spin", checking);
       ghBtn.title = t("openGithub");
+      wpLabel.textContent = t("wallpaperBtn");
     }
 
     listeners.add(render);
@@ -659,8 +735,12 @@
         notify();
       }
     }
-    if (isPopupPage) mountPopupWidget();
-    else mountOptionsWidget();
+    if (isPopupPage) {
+      mountPopupWidget();
+      mountPopupWallpaperButton();
+    } else {
+      mountOptionsWidget();
+    }
   }
 
   const root = document.getElementById("root") || document.body;
@@ -672,6 +752,9 @@
       state = { ...state, ...changes["ff:update-state"].newValue };
       notify();
     }
+    if (area === "local" && (changes.csxWpEnabled || changes.csxWpMeta)) {
+      void syncWallpaperFlag();
+    }
     if (area === "sync" && changes.settings?.newValue?.values?.language) {
       const lang = changes.settings.newValue.values.language;
       currentLocale = resolveLocale(lang === "auto" ? "" : lang);
@@ -681,5 +764,6 @@
 
   tryMount();
   void syncLanguageFromSettings();
+  void syncWallpaperFlag();
   void loadInitialState();
 })();

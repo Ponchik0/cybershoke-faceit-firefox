@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "1.0.5.1",
+  "version": "1.0.6",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
@@ -25,7 +25,9 @@
     "https://store.steampowered.com/*",
     "https://help.steampowered.com/*",
     "https://steamcharts.com/*",
-    "https://api.steampowered.com/*"
+    "https://api.steampowered.com/*",
+    "https://wallhaven.cc/*",
+    "https://*.wallhaven.cc/*"
   ],
   "web_accessible_resources": [
     {
@@ -43,6 +45,14 @@
       "matches": [
         "https://www.faceit.com/*"
       ]
+    },
+    {
+      "resources": [
+        "firefox/wallpaper-frame.html"
+      ],
+      "matches": [
+        "https://www.faceit.com/*"
+      ]
     }
   ],
   "content_security_policy": {
@@ -51,6 +61,7 @@
   "background": {
     "scripts": [
       "firefox/updater-bg.js",
+      "firefox/wallpaper-bg.js",
       "background.js"
     ]
   },
@@ -91,6 +102,25 @@
       "run_at": "document_idle",
       "js": [
         "content-scripts/steam.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.faceit.com/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "firefox/wallpaper-main.js"
+      ],
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.faceit.com/*"
+      ],
+      "run_at": "document_idle",
+      "js": [
+        "firefox/wallpaper-faceit.js"
       ]
     }
   ],

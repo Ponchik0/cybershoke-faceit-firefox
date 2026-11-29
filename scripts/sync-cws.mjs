@@ -20,7 +20,8 @@ const PRESERVE_ROOT_ENTRIES = new Set([
   "package.json",
   "package-lock.json",
   "scripts",
-  "updates.json"
+  "updates.json",
+  "wallpapers.json"
 ]);
 
 function parseArgs(argv) {
@@ -190,8 +191,29 @@ async function main() {
 
   const oldVersion = state.version;
   state.upstreamVersion = cws.version;
-  state.ffRevision = cmp < 0 ? 0 : state.ffRevision;
-  state.version = state.ffRevision > 0 ? `${cws.version}.${state.ffRevision}` : cws.version;
+  if (cmp < 0) {
+    state.portBaseVersion = null;
+    if (compareVersions(cws.version, oldVersion) > 0) {
+      state.ffRevision = 0;
+      state.version = cws.version;
+    } else {
+      const nextRev =
+        compareVersions(cws.version, oldVersion) === 0
+          ? 1
+          : Math.max(1, Number(state.ffRevision || 0) + 1);
+      state.ffRevision = nextRev;
+      state.version = `${cws.version}.${nextRev}`;
+    }
+  } else {
+    state.version =
+      state.portBaseVersion && compareVersions(state.portBaseVersion, cws.version) > 0
+        ? state.ffRevision > 0
+          ? `${state.portBaseVersion}.${state.ffRevision}`
+          : state.portBaseVersion
+        : state.ffRevision > 0
+          ? `${cws.version}.${state.ffRevision}`
+          : cws.version;
+  }
   state.signed = false;
   state.lastSyncedAt = new Date().toISOString();
   fs.writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`, "utf8");

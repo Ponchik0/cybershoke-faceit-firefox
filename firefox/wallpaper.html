@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERSHOKE · Wallpaper Studio</title>
+    <link rel="stylesheet" href="/firefox/wallpaper.css">
+  </head>
+  <body>
+    <div id="stage" class="csx-wp-stage" aria-hidden="true">
+      <div id="stage-media" class="csx-wp-stage-media"></div>
+      <div id="stage-shade" class="csx-wp-stage-shade"></div>
+    </div>
+
+    <div class="csx-wp-shell">
+      <header class="csx-wp-topbar">
+        <div class="csx-wp-brand">
+          <img src="/icons/32.png" alt="" class="csx-wp-logo">
+          <div class="csx-wp-brand-text">
+            <span class="csx-wp-brand-title">CYBERSHOKE</span>
+            <span class="csx-wp-brand-badge" id="wp-studio-badge">Wallpaper Studio</span>
+          </div>
+        </div>
+
+        <nav class="csx-wp-tabs" role="tablist" aria-label="Wallpaper sections">
+          <button type="button" class="csx-wp-tab is-active" data-tab="workshop" role="tab" aria-selected="true" id="tab-workshop">Мастерская</button>
+          <button type="button" class="csx-wp-tab" data-tab="library" role="tab" aria-selected="false" id="tab-library">Мои обои</button>
+          <button type="button" class="csx-wp-tab" data-tab="fx" role="tab" aria-selected="false" id="tab-fx">Вид и FX</button>
+        </nav>
+
+        <div class="csx-wp-top-actions">
+          <label class="csx-wp-toggle-wrap" title="Включить обои на FACEIT">
+            <span id="wp-enable-label">На FACEIT</span>
+            <input type="checkbox" id="wp-enabled" class="csx-wp-switch" role="switch">
+          </label>
+          <button type="button" class="csx-wp-ghost-btn" id="wp-open-faceit">FACEIT</button>
+        </div>
+      </header>
+
+      <div class="csx-wp-layout">
+        <main class="csx-wp-main">
+          <!-- WORKSHOP TAB -->
+          <section class="csx-wp-pane" data-pane="workshop">
+            <div class="csx-wp-toolbar">
+              <div class="csx-wp-search-box">
+                <input type="search" id="ws-search" class="csx-wp-input" placeholder="Поиск в Wallhaven (например: cs2, mirage, anime, neon)...">
+                <button type="button" id="ws-search-btn" class="csx-wp-btn csx-wp-btn-primary">Найти</button>
+              </div>
+              <div class="csx-wp-filters">
+                <div class="csx-wp-chips" id="ws-cats"></div>
+                <div class="csx-wp-sort-group" id="ws-sort">
+                  <button type="button" class="csx-wp-seg is-active" data-sort="toplist">Топ</button>
+                  <button type="button" class="csx-wp-seg" data-sort="favorites">Избранное</button>
+                  <button type="button" class="csx-wp-seg" data-sort="date_added">Новые</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="csx-wp-banner" id="ws-perm-banner" hidden>
+              <span id="ws-perm-text">Для живого поиска в Wallhaven нужно разрешение на wallhaven.cc</span>
+              <button type="button" id="ws-perm-btn" class="csx-wp-btn csx-wp-btn-primary">Разрешить</button>
+            </div>
+
+            <div class="csx-wp-section-head">
+              <h2 id="ws-curated-title">Живые шейдеры и подборка</h2>
+              <span class="csx-wp-muted" id="ws-curated-sub">Мгновенная установка в 1 клик</span>
+            </div>
+            <div class="csx-wp-grid" id="ws-curated-grid"></div>
+
+            <div class="csx-wp-section-head">
+              <h2 id="ws-live-title">Каталог Wallhaven</h2>
+              <span class="csx-wp-muted" id="ws-live-status"></span>
+            </div>
+            <div class="csx-wp-grid" id="ws-grid"></div>
+            <div class="csx-wp-empty" id="ws-empty" hidden></div>
+            <div class="csx-wp-more-wrap">
+              <button type="button" class="csx-wp-btn csx-wp-btn-secondary" id="ws-more" hidden>Загрузить ещё</button>
+            </div>
+          </section>
+
+          <!-- LIBRARY TAB -->
+          <section class="csx-wp-pane" data-pane="library" hidden>
+            <div class="csx-wp-import-row">
+              <label class="csx-wp-dropzone" id="lib-drop">
+                <input type="file" id="lib-file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime" hidden>
+                <strong id="lib-drop-title">Загрузить свои обои с ПК</strong>
+                <span id="lib-drop-sub">Перетащи файл или нажми · MP4, WebM, GIF, PNG, JPG, WebP</span>
+              </label>
+
+              <div class="csx-wp-url-card">
+                <label for="lib-url" class="csx-wp-field-label" id="lib-url-label">Или установить по прямой HTTPS-ссылке</label>
+                <div class="csx-wp-url-row">
+                  <input type="url" id="lib-url" class="csx-wp-input" placeholder="https://.../wallpaper.mp4">
+                  <button type="button" id="lib-url-btn" class="csx-wp-btn csx-wp-btn-primary">Импорт</button>
+                </div>
+                <p class="csx-wp-msg" id="lib-msg"></p>
+              </div>
+            </div>
+
+            <div class="csx-wp-section-head">
+              <h2 id="lib-title">Сохранённые обои</h2>
+              <div class="csx-wp-lib-tools">
+                <label class="csx-wp-select-wrap">
+                  <span id="lib-rot-label">Автосмена:</span>
+                  <select id="lib-rot" class="csx-wp-select">
+                    <option value="0">Выкл</option>
+                    <option value="-1">Каждый визит</option>
+                    <option value="1">Каждый час</option>
+                    <option value="6">Каждые 6 часов</option>
+                    <option value="24">Раз в 24 часа</option>
+                  </select>
+                </label>
+                <button type="button" id="lib-clear" class="csx-wp-btn csx-wp-btn-danger" hidden>Очистить</button>
+              </div>
+            </div>
+
+            <div class="csx-wp-grid" id="lib-grid"></div>
+            <div class="csx-wp-empty" id="lib-empty">Пока нет сохранённых обоев — выбери в Мастерской или загрузи с компьютера.</div>
+          </section>
+
+          <!-- APPEARANCE & FX TAB -->
+          <section class="csx-wp-pane" data-pane="fx" hidden>
+            <div class="csx-wp-fx-grid">
+              <div class="csx-wp-panel-card">
+                <h2 id="fx-faceit-title">Поведение на FACEIT</h2>
+                <div class="csx-wp-sliders">
+                  <div class="csx-wp-slider-row">
+                    <div class="csx-wp-slider-head"><span id="lbl-panel">Прозрачность панелей</span><strong id="val-panel">38%</strong></div>
+                    <input type="range" id="opt-panel" min="10" max="85" value="38">
+                  </div>
+                  <div class="csx-wp-slider-row">
+                    <div class="csx-wp-slider-head"><span id="lbl-dim">Затемнение фона</span><strong id="val-dim">22%</strong></div>
+                    <input type="range" id="opt-dim" min="0" max="80" value="22">
+                  </div>
+                  <div class="csx-wp-slider-row">
+                    <div class="csx-wp-slider-head"><span id="lbl-blur">Размытие</span><strong id="val-blur">0px</strong></div>
+                    <input type="range" id="opt-blur" min="0" max="20" value="0">
+                  </div>
+                  <div class="csx-wp-slider-row">
+                    <div class="csx-wp-slider-head"><span id="lbl-speed">Скорость видео</span><strong id="val-speed">100%</strong></div>
+                    <input type="range" id="opt-speed" min="50" max="100" step="5" value="100">
+                  </div>
+                  <label class="csx-wp-check-row">
+                    <span id="lbl-pause">Пауза видео, когда вкладка не в фокусе</span>
+                    <input type="checkbox" id="opt-pause" class="csx-wp-switch" role="switch" checked>
+                  </label>
+                </div>
+              </div>
+
+              <div class="csx-wp-panel-card">
+                <div class="csx-wp-section-head compact">
+                  <h2 id="fx-filters-title">Цветокоррекция и фильтры</h2>
+                  <button type="button" id="fx-reset" class="csx-wp-ghost-btn">Сбросить</button>
+                </div>
+                <div class="csx-wp-sliders">
+                  <div class="csx-wp-slider-row">
+                    <div class="csx-wp-slider-head"><span id="lbl-br">Яркость</span><strong id="val-br">100%</strong></div>
+                    <input type="range" id="fx-br" min="50" max="150" value="100">
+                  </div>
+                  <div class="csx-wp-slider-row">
+                    <div class="csx-wp-slider-head"><span id="lbl-ct">Контраст</span><strong id="val-ct">100%</strong></div>
+                    <input type="range" id="fx-ct" min="50" max="150" value="100">
+                  </div>
+                  <div class="csx-wp-slider-row">
+                    <div class="csx-wp-slider-head"><span id="lbl-sat">Насыщенность</span><strong id="val-sat">100%</strong></div>
+                    <input type="range" id="fx-sat" min="0" max="200" value="100">
+                  </div>
+                  <div class="csx-wp-slider-row">
+                    <div class="csx-wp-slider-head"><span id="lbl-warm">Температура</span><strong id="val-warm">0</strong></div>
+                    <input type="range" id="fx-warm" min="-100" max="100" value="0">
+                  </div>
+                  <div class="csx-wp-slider-row">
+                    <div class="csx-wp-slider-head"><span id="lbl-vig">Виньетка</span><strong id="val-vig">0%</strong></div>
+                    <input type="range" id="fx-vig" min="0" max="100" value="0">
+                  </div>
+                  <label class="csx-wp-check-row" id="fx-loop-row" hidden>
+                    <span id="lbl-loop">Плавный переход при повторе видео</span>
+                    <input type="checkbox" id="fx-loop" class="csx-wp-switch" role="switch">
+                  </label>
+                </div>
+
+                <div class="csx-wp-presets" id="fx-presets"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- LIVE FACEIT PREVIEW SIDEBAR -->
+        <aside class="csx-wp-preview-col">
+          <div class="csx-wp-preview-card" id="preview-surface">
+            <div class="csx-wp-prev-head">
+              <span class="csx-wp-prev-tag" id="prev-label">Live-превью на FACEIT</span>
+              <span class="csx-wp-prev-active" id="prev-active-name">Не выбрано</span>
+            </div>
+            <div class="csx-wp-prev-match">
+              <div class="csx-wp-prev-team">
+                <span class="csx-wp-elo-pill">Avg ELO 2340</span>
+                <span class="csx-wp-prev-sub">Team CyberShoke · 54%</span>
+              </div>
+              <div class="csx-wp-prev-vs">BO1 · de_mirage</div>
+              <div class="csx-wp-prev-team right">
+                <span class="csx-wp-elo-pill opp">Avg ELO 2295</span>
+                <span class="csx-wp-prev-sub">Opponents · 46%</span>
+              </div>
+            </div>
+            <div class="csx-wp-prev-players">
+              <div class="csx-wp-prev-row"><span>s1mple_fan</span><span class="csx-wp-lvl">10</span></div>
+              <div class="csx-wp-prev-row"><span>ponchik</span><span class="csx-wp-lvl">9</span></div>
+              <div class="csx-wp-prev-row"><span>zen_enjoyer</span><span class="csx-wp-lvl">10</span></div>
+            </div>
+          </div>
+
+          <div class="csx-wp-panel-card compact">
+            <div class="csx-wp-quick-head">
+              <span id="quick-title">Быстрая настройка</span>
+              <button type="button" id="quick-disable" class="csx-wp-ghost-btn" hidden>Снять обои</button>
+            </div>
+            <div class="csx-wp-slider-row">
+              <div class="csx-wp-slider-head"><span id="quick-lbl-panel">Прозрачность</span><strong id="quick-val-panel">38%</strong></div>
+              <input type="range" id="quick-panel" min="10" max="85" value="38">
+            </div>
+            <div class="csx-wp-slider-row">
+              <div class="csx-wp-slider-head"><span id="quick-lbl-dim">Затемнение</span><strong id="quick-val-dim">22%</strong></div>
+              <input type="range" id="quick-dim" min="0" max="80" value="22">
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script src="/firefox/wallpaper-db.js"></script>
+    <script src="/firefox/wallpaper-fx.js"></script>
+    <script src="/firefox/wallpaper.js"></script>
+  </body>
+</html>

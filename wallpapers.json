@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "shader:cobalt",
+      "kind": "shader",
+      "shaderId": "shader:cobalt",
+      "category": "live",
+      "title": {
+        "ru": "Cobalt Cyber Grid (Живые)",
+        "uk": "Cobalt Cyber Grid (Живі)",
+        "en": "Cobalt Cyber Grid (Live)"
+      },
+      "sub": "60 FPS · Web/Canvas",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 0
+    },
+    {
+      "id": "shader:cyber",
+      "kind": "shader",
+      "shaderId": "shader:cyber",
+      "category": "live",
+      "title": {
+        "ru": "Neon Synth Pulse (Живые)",
+        "uk": "Neon Synth Pulse (Живі)",
+        "en": "Neon Synth Pulse (Live)"
+      },
+      "sub": "60 FPS · Web/Canvas",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 0
+    },
+    {
+      "id": "shader:ember",
+      "kind": "shader",
+      "shaderId": "shader:ember",
+      "category": "live",
+      "title": {
+        "ru": "CS2 Amber Glow (Живые)",
+        "uk": "CS2 Amber Glow (Живі)",
+        "en": "CS2 Amber Glow (Live)"
+      },
+      "sub": "60 FPS · Web/Canvas",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 0
+    },
+    {
+      "id": "shader:aurora",
+      "kind": "shader",
+      "shaderId": "shader:aurora",
+      "category": "live",
+      "title": {
+        "ru": "Emerald Aurora (Живые)",
+        "uk": "Emerald Aurora (Живі)",
+        "en": "Emerald Aurora (Live)"
+      },
+      "sub": "60 FPS · Web/Canvas",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 0
+    },
+    {
+      "id": "wh:7j3pqo",
+      "kind": "image",
+      "category": "cs2",
+      "title": {
+        "ru": "Counter-Strike 2 · Tactical",
+        "uk": "Counter-Strike 2 · Tactical",
+        "en": "Counter-Strike 2 · Tactical"
+      },
+      "sub": "1920×1080 · PNG",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 1922143,
+      "mime": "image/png",
+      "url": "https://w.wallhaven.cc/full/7j/wallhaven-7j3pqo.png",
+      "thumb": "https://th.wallhaven.cc/lg/7j/7j3pqo.jpg"
+    },
+    {
+      "id": "wh:vpe31p",
+      "kind": "image",
+      "category": "cs2",
+      "title": {
+        "ru": "CS2 · Ultra HD 8K",
+        "uk": "CS2 · Ultra HD 8K",
+        "en": "CS2 · Ultra HD 8K"
+      },
+      "sub": "7680×4320 · JPG",
+      "w": 7680,
+      "h": 4320,
+      "bytes": 14496721,
+      "mime": "image/jpeg",
+      "url": "https://w.wallhaven.cc/full/vp/wallhaven-vpe31p.jpg",
+      "thumb": "https://th.wallhaven.cc/lg/vp/vpe31p.jpg"
+    },
+    {
+      "id": "wh:pkr6mp",
+      "kind": "image",
+      "category": "cyberpunk",
+      "title": {
+        "ru": "Cyberpunk Night Skyline",
+        "uk": "Cyberpunk Night Skyline",
+        "en": "Cyberpunk Night Skyline"
+      },
+      "sub": "4800×2700 · PNG",
+      "w": 4800,
+      "h": 2700,
+      "bytes": 6852964,
+      "mime": "image/png",
+      "url": "https://w.wallhaven.cc/full/pk/wallhaven-pkr6mp.png",
+      "thumb": "https://th.wallhaven.cc/lg/pk/pkr6mp.jpg"
+    },
+    {
+      "id": "wh:eyqe3k",
+      "kind": "image",
+      "category": "cyberpunk",
+      "title": {
+        "ru": "Cyber Neon Street",
+        "uk": "Cyber Neon Street",
+        "en": "Cyber Neon Street"
+      },
+      "sub": "1920×1080 · JPG",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 929820,
+      "mime": "image/jpeg",
+      "url": "https://w.wallhaven.cc/full/ey/wallhaven-eyqe3k.jpg",
+      "thumb": "https://th.wallhaven.cc/lg/ey/eyqe3k.jpg"
+    },
+    {
+      "id": "wh:839zjk",
+      "kind": "image",
+      "category": "abstract",
+      "title": {
+        "ru": "Neon Waves Dark 4K",
+        "uk": "Neon Waves Dark 4K",
+        "en": "Neon Waves Dark 4K"
+      },
+      "sub": "3840×2160 · JPG",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 1963049,
+      "mime": "image/jpeg",
+      "url": "https://w.wallhaven.cc/full/83/wallhaven-839zjk.jpg",
+      "thumb": "https://th.wallhaven.cc/lg/83/839zjk.jpg"
+    },
+    {
+      "id": "wh:p8j56e",
+      "kind": "image",
+      "category": "abstract",
+      "title": {
+        "ru": "Dark Geometry 4K",
+        "uk": "Dark Geometry 4K",
+        "en": "Dark Geometry 4K"
+      },
+      "sub": "3840×2160 · JPG",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 929031,
+      "mime": "image/jpeg",
+      "url": "https://w.wallhaven.cc/full/p8/wallhaven-p8j56e.jpg",
+      "thumb": "https://th.wallhaven.cc/lg/p8/p8j56e.jpg"
+    },
+    {
+      "id": "wh:g8dm6e",
+      "kind": "image",
+      "category": "space",
+      "title": {
+        "ru": "Deep Space Eclipse 4K",
+        "uk": "Deep Space Eclipse 4K",
+        "en": "Deep Space Eclipse 4K"
+      },
+      "sub": "3840×2160 · JPG",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 799811,
+      "mime": "image/jpeg",
+      "url": "https://w.wallhaven.cc/full/g8/wallhaven-g8dm6e.jpg",
+      "thumb": "https://th.wallhaven.cc/lg/g8/g8dm6e.jpg"
+    },
+    {
+      "id": "wh:3lyrvy",
+      "kind": "image",
+      "category": "space",
+      "title": {
+        "ru": "Minimalist Orbit 4K",
+        "uk": "Minimalist Orbit 4K",
+        "en": "Minimalist Orbit 4K"
+      },
+      "sub": "3840×2160 · PNG",
+      "w": 3840,
+      "h": 2160,
+      "bytes": 852981,
+      "mime": "image/png",
+      "url": "https://w.wallhaven.cc/full/3l/wallhaven-3lyrvy.png",
+      "thumb": "https://th.wallhaven.cc/lg/3l/3lyrvy.jpg"
+    }
+  ]
+}

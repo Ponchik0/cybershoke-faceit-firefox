@@ -7,6 +7,7 @@ on:
     paths:
       - "manifest.json"
       - "cws-state.json"
+      - "wallpapers.json"
       - "firefox/**"
       - "content-scripts/**"
       - "background.js"
