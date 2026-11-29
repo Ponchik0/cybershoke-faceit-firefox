@@ -733,7 +733,7 @@
     }
   }
 
-  function buildCatalogCard(item, { isLibrary = false } = {}) {
+  function buildCatalogCard(item, { isLibrary = false, onTriggerOverride = null } = {}) {
     const card = document.createElement("div");
     card.className = "csx-wp-card";
     card.dataset.wpId = item.id;
@@ -756,6 +756,11 @@
       img.alt = "";
       img.src = item.thumb;
       card.appendChild(img);
+    } else if (item.kind === "video") {
+      const grad = document.createElement("div");
+      grad.className = "csx-wp-shader-thumb";
+      grad.style.background = "linear-gradient(135deg, #101624 0%, #1d2842 60%, #344a7d 100%)";
+      card.appendChild(grad);
     }
 
     if (item.kind === "shader") {
@@ -825,7 +830,11 @@
     meta.append(info, pill);
     card.append(meta, bar);
 
-    const onTrigger = () => {
+    const onTrigger = (e) => {
+      if (onTriggerOverride) {
+        onTriggerOverride(e, card);
+        return;
+      }
       if (isLibrary) void activateItem(item);
       else void installFromCatalogItem(item, card);
     };
@@ -833,7 +842,7 @@
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        onTrigger();
+        onTrigger(e);
       }
     });
 
@@ -1238,17 +1247,14 @@
 
   function buildCommunityCard(row, { isMine = false } = {}) {
     const item = communityRowToCatalogItem(row);
-    const card = buildCatalogCard(item, { isLibrary: false });
-
-    const origTrigger = () => {
-      void installFromCatalogItem(item, card).then(() => {
-        if (!row.isSeed) void globalThis.CsxWpCommunity?.incStat(row.id, "installs");
-      });
-    };
-    card.onclick = null;
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("button, select, option")) return;
-      origTrigger();
+    const card = buildCatalogCard(item, {
+      isLibrary: false,
+      onTriggerOverride: (e, targetCard) => {
+        if (e?.target?.closest?.("button, select, option")) return;
+        void installFromCatalogItem(item, targetCard).then(() => {
+          if (!row.isSeed) void globalThis.CsxWpCommunity?.incStat(row.id, "installs");
+        });
+      }
     });
 
     const topActions = document.createElement("div");

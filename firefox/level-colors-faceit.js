@@ -54,6 +54,7 @@
 
   function applyColorToSvg(svg, color) {
     svg.dataset.csxLvlStyled = "1";
+    svg.style.color = color;
     svg.style.setProperty("filter", `drop-shadow(0 0 4px ${color}55)`);
     const nodes = svg.querySelectorAll("path, circle, rect, polygon");
     nodes.forEach((node) => {
@@ -78,6 +79,7 @@
   function clearStyledElements() {
     document.querySelectorAll("[data-csx-lvl-styled]").forEach((el) => {
       delete el.dataset.csxLvlStyled;
+      el.style.removeProperty("color");
       el.style.removeProperty("filter");
       el.querySelectorAll("path, circle, rect, polygon, text").forEach((node) => {
         node.style.removeProperty("stroke");
