@@ -154,6 +154,14 @@ function ensureContentScripts(list = []) {
     });
   }
 
+  if (!hasScript("firefox/kda-avg-faceit.js")) {
+    next.push({
+      matches: ["https://www.faceit.com/*"],
+      run_at: "document_idle",
+      js: ["firefox/kda-avg-faceit.js"]
+    });
+  }
+
   return next;
 }
 

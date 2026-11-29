@@ -127,6 +127,15 @@
         "firefox/sound-engine.js",
         "firefox/sound-pack-faceit.js"
       ]
+    },
+    {
+      "matches": [
+        "https://www.faceit.com/*"
+      ],
+      "run_at": "document_idle",
+      "js": [
+        "firefox/kda-avg-faceit.js"
+      ]
     }
   ],
   "browser_specific_settings": {
