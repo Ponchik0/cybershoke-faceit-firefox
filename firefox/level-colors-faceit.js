@@ -28,31 +28,37 @@
     const b = Number(m[3]);
     const a = m[4] !== undefined ? Number(m[4]) : 1;
     if (a < 0.15) return true;
-    // Perceived luminance (0..255): dark background fills (#1f1f23, #181818, etc.) are < 55
+    // Perceived luminance (0..255): dark background & track fills (#1f1f23, #383838, #404040) are < 68
     const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-    return luma < 55;
+    return luma < 68;
   }
 
   function detectLevelFromSvg(svg) {
     if (!svg || svg.tagName.toLowerCase() !== "svg") return null;
     const rect = svg.getBoundingClientRect();
-    if (rect.width < 14 || rect.width > 48 || rect.height < 14 || rect.height > 48) return null;
+    if (rect.width < 14 || rect.width > 52 || rect.height < 14 || rect.height > 52) return null;
     if (Math.abs(rect.width - rect.height) > 6) return null;
 
-    // 1. Direct <text> / <tspan> inside the level badge (most reliable on FACEIT)
+    // 1. FACEIT native data-level attribute (most reliable)
+    const dataLevel =
+      svg.getAttribute("data-level") || svg.parentElement?.getAttribute("data-level") || "";
+    if (/^(20|1[0-9]|[1-9])$/.test(dataLevel.trim())) {
+      return Number(dataLevel.trim());
+    }
+
+    // 2. Direct <text> / <tspan> inside the level badge
     const textNode = svg.querySelector("text, tspan");
     const txt = textNode?.textContent?.trim();
     if (txt && /^(20|1[0-9]|[1-9])$/.test(txt)) {
       return Number(txt);
     }
 
-    // 2. Explicit aria-label / title on the svg or an ancestor wrapper
-    const labelEl = svg.closest("[aria-label], [title]");
+    // 3. Explicit aria-label / title on the svg or immediate parent
     const label =
       svg.getAttribute("aria-label") ||
       svg.getAttribute("title") ||
-      labelEl?.getAttribute("aria-label") ||
-      labelEl?.getAttribute("title") ||
+      svg.parentElement?.getAttribute("aria-label") ||
+      svg.parentElement?.getAttribute("title") ||
       "";
     const match = /(?:skill\s*level|уровень\s*навыка|level)\s*[:#-]?\s*(20|1[0-9]|[1-9])\b/i.exec(label);
     if (match) return Number(match[1]);
