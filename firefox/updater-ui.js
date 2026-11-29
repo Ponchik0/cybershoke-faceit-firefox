@@ -26,7 +26,7 @@
       hourAgo: "{n} ч назад",
       checkBtn: "Проверить",
       installBtn: "Установить v{version}",
-      downloadBtn: "Обновить · v{version}",
+      downloadBtn: "Скачать .zip · v{version}",
       openGithub: "GitHub",
       close: "Закрыть",
       wallpaperBtn: "Обои FACEIT"
@@ -47,7 +47,7 @@
       hourAgo: "{n} год тому",
       checkBtn: "Перевірити",
       installBtn: "Встановити v{version}",
-      downloadBtn: "Оновити · v{version}",
+      downloadBtn: "Завантажити .zip · v{version}",
       openGithub: "GitHub",
       close: "Закрити",
       wallpaperBtn: "Шпалери FACEIT"
@@ -68,7 +68,7 @@
       hourAgo: "{n}h ago",
       checkBtn: "Check updates",
       installBtn: "Install v{version}",
-      downloadBtn: "Update · v{version}",
+      downloadBtn: "Download .zip · v{version}",
       openGithub: "GitHub",
       close: "Close",
       wallpaperBtn: "FACEIT Wallpapers"
@@ -305,6 +305,7 @@
 
   function getInstallUrl() {
     if (state.signed === true && state.updateLink) return state.updateLink;
+    if (state.zipLink) return state.zipLink;
     return state.releaseUrl || state.repoUrl;
   }
 
