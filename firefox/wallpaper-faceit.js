@@ -151,6 +151,11 @@
       if (rules) scanRuleList(rules);
     }
 
+    // Temporarily disable our own stylesheet while sampling FACEIT's original :root --f-* vars
+    // so repeated rescans don't see our already-translucent rgba() and drop the overrides.
+    const wasDisabled = styleEl ? styleEl.disabled : false;
+    if (styleEl) styleEl.disabled = true;
+
     const rootComputed = getComputedStyle(document.documentElement);
     const rootVarOverrides = [];
     for (let i = 0; i < rootComputed.length; i += 1) {
@@ -162,6 +167,8 @@
         rootVarOverrides.push(`${prop}:${translucent(parsed[0], parsed[1], parsed[2])}`);
       }
     }
+
+    if (styleEl) styleEl.disabled = wasDisabled;
 
     const resolveVar = (val, depth = 0) => {
       const m = depth < 6 && /^var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)$/.exec(val || "");
@@ -194,7 +201,10 @@
     if (!styleEl || !styleEl.isConnected) {
       styleEl = document.createElement("style");
       styleEl.id = "csx-wp-css";
-      (document.head || document.documentElement).append(styleEl);
+    }
+    const parent = document.head || document.documentElement;
+    if (parent.lastElementChild !== styleEl) {
+      parent.append(styleEl);
     }
     const nextText = cssChunks.join("\n");
     if (styleEl.textContent !== nextText) {
@@ -278,8 +288,11 @@
       syncMount();
     }
     if (area === "sync" && changes.settings?.newValue?.values) {
-      extEnabled = changes.settings.newValue.values["extension.enabled"] !== false;
-      syncMount();
+      const nextExtEnabled = changes.settings.newValue.values["extension.enabled"] !== false;
+      if (nextExtEnabled !== extEnabled) {
+        extEnabled = nextExtEnabled;
+        syncMount();
+      }
     }
   });
 

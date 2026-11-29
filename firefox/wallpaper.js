@@ -209,6 +209,7 @@
   let opts = { ...DEFAULT_OPTS };
   let fxMap = {};
   let activeMeta = null;
+  let activeThumb = "";
   let enabled = false;
   let activeCat = "all";
   let activeSort = "toplist";
@@ -468,6 +469,7 @@
       ver: Date.now()
     };
     activeMeta = meta;
+    activeThumb = item.thumb || "";
     enabled = true;
     $("wp-enabled").checked = true;
 
@@ -969,16 +971,46 @@
     }
   }
 
+  function syncRangeFill(el) {
+    if (!el) return;
+    const min = Number(el.min || 0);
+    const max = Number(el.max || 100);
+    const val = Number(el.value || 0);
+    const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+    el.style.setProperty("--pct", `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`);
+  }
+
   function renderPresetButtons() {
     const wrap = $("fx-presets");
     wrap.replaceChildren();
     const fxKey = activeMeta?.id || activeMeta?.src || "default";
     const cur = globalThis.CsxWpFx.norm(fxMap[fxKey]);
+    const fallbackBg =
+      SHADER_THUMBS[activeMeta?.shaderId || activeMeta?.id] ||
+      "linear-gradient(135deg, #161b25 0%, #24345c 50%, #6080ff 100%)";
+
     for (const preset of PRESET_LABELS) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `csx-wp-preset-btn${cur.fx === preset.id ? " is-on" : ""}`;
-      btn.textContent = preset[locale] || preset.en;
+
+      const preview = document.createElement("div");
+      preview.className = "csx-wp-preset-preview";
+      if (activeThumb) {
+        preview.style.backgroundImage = `url("${activeThumb}")`;
+      } else {
+        preview.style.background = fallbackBg;
+      }
+
+      const fxSpec = { ...cur, fx: preset.id };
+      preview.style.filter = globalThis.CsxWpFx.filter(fxSpec);
+      globalThis.CsxWpFx.apply(null, preview, fxSpec);
+
+      const label = document.createElement("span");
+      label.className = "csx-wp-preset-label";
+      label.textContent = preset[locale] || preset.en;
+
+      btn.append(preview, label);
       btn.addEventListener("click", () => {
         updateCurrentFx({ fx: preset.id });
       });
@@ -1022,6 +1054,10 @@
     $("opt-speed").value = String(speedPct);
     $("val-speed").textContent = `${speedPct}%`;
     $("opt-pause").checked = opts.pause !== false;
+
+    for (const id of ["opt-panel", "quick-panel", "opt-dim", "quick-dim", "opt-blur", "opt-speed"]) {
+      syncRangeFill($(id));
+    }
   }
 
   function syncFxControls() {
@@ -1039,6 +1075,10 @@
     $("val-vig").textContent = `${fx.vig}%`;
     $("fx-loop").checked = fx.loop === true;
     $("fx-loop-row").hidden = activeMeta?.kind !== "video";
+
+    for (const id of ["fx-br", "fx-ct", "fx-sat", "fx-warm", "fx-vig"]) {
+      syncRangeFill($(id));
+    }
     renderPresetButtons();
   }
 
@@ -1235,7 +1275,7 @@
     const [syncData, localData] = await Promise.all([
       api.storage.sync.get("settings").catch(() => ({})),
       api.storage.local
-        .get(["csxWpEnabled", "csxWpMeta", "csxWpOpts", "csxWpFx", "csxWpRot"])
+        .get(["csxWpEnabled", "csxWpMeta", "csxWpThumb", "csxWpOpts", "csxWpFx", "csxWpRot"])
         .catch(() => ({}))
     ]);
 
@@ -1243,6 +1283,7 @@
     locale = resolveLocale(rawLang && rawLang !== "auto" ? rawLang : "");
     enabled = localData.csxWpEnabled === true;
     activeMeta = localData.csxWpMeta || null;
+    activeThumb = typeof localData.csxWpThumb === "string" ? localData.csxWpThumb : "";
     opts = { ...DEFAULT_OPTS, ...(localData.csxWpOpts || {}) };
     fxMap = localData.csxWpFx || {};
 
