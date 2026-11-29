@@ -46,12 +46,13 @@
       return Number(txt);
     }
 
-    // 2. Explicit aria-label / title on the svg or its immediate wrapper
+    // 2. Explicit aria-label / title on the svg or an ancestor wrapper
+    const labelEl = svg.closest("[aria-label], [title]");
     const label =
       svg.getAttribute("aria-label") ||
       svg.getAttribute("title") ||
-      svg.parentElement?.getAttribute("aria-label") ||
-      svg.parentElement?.getAttribute("title") ||
+      labelEl?.getAttribute("aria-label") ||
+      labelEl?.getAttribute("title") ||
       "";
     const match = /(?:skill\s*level|уровень\s*навыка|level)\s*[:#-]?\s*(20|1[0-9]|[1-9])\b/i.exec(label);
     if (match) return Number(match[1]);
@@ -61,30 +62,29 @@
 
   function applyColorToSvg(svg, color) {
     svg.dataset.csxLvlStyled = "1";
+    svg.style.setProperty("color", color, "important");
     svg.style.setProperty("filter", `drop-shadow(0 0 4px ${color}55)`);
 
     const shapes = svg.querySelectorAll("path, circle, rect, polygon");
     shapes.forEach((node) => {
       const cs = getComputedStyle(node);
-      const strokeAttr = (node.getAttribute("stroke") || "").toLowerCase();
-      const fillAttr = (node.getAttribute("fill") || "").toLowerCase();
-
-      if (strokeAttr && strokeAttr !== "none" && !isDarkColor(cs.stroke)) {
-        node.style.stroke = color;
+      if (cs.stroke && cs.stroke !== "none" && !isDarkColor(cs.stroke)) {
+        node.style.setProperty("stroke", color, "important");
       }
-      if (fillAttr !== "none" && !isDarkColor(cs.fill)) {
-        node.style.fill = color;
+      if (cs.fill && cs.fill !== "none" && !isDarkColor(cs.fill)) {
+        node.style.setProperty("fill", color, "important");
       }
     });
 
     svg.querySelectorAll("text, tspan").forEach((node) => {
-      node.style.fill = color;
+      node.style.setProperty("fill", color, "important");
     });
   }
 
   function clearStyledElements() {
     document.querySelectorAll("[data-csx-lvl-styled]").forEach((el) => {
       delete el.dataset.csxLvlStyled;
+      el.style.removeProperty("color");
       el.style.removeProperty("filter");
       el.querySelectorAll("path, circle, rect, polygon, text, tspan").forEach((node) => {
         node.style.removeProperty("stroke");
