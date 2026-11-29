@@ -1,9 +1,9 @@
 {
   "cwsExtensionId": "lecdgiabamcdkcpkbddcdkogamnehfbe",
   "upstreamVersion": "1.0.5",
-  "portBaseVersion": "1.0.6",
-  "ffRevision": 3,
-  "version": "1.0.6.3",
+  "portBaseVersion": "1.0.6.0",
+  "ffRevision": 0,
+  "version": "1.0.6.0",
   "addonId": "cybershoke-unofficial@ponchik0.github.io",
   "repo": "Ponchik0/cybershoke-faceit-firefox",
   "signed": false,

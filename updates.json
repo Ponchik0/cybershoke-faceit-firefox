@@ -15,7 +15,7 @@
         {
           "version": "1.0.6",
           "update_link": "https://github.com/Ponchik0/cybershoke-faceit-firefox/releases/download/v1.0.6/cybershoke-faceit-firefox-1.0.6.xpi",
-          "update_hash": "sha256:ae8a2a9225a5466c9c318d6267e6e35121d3c9f1782e6f4804917644f4bbce92",
+          "update_hash": "sha256:cfbad87b9cb3f64c40170fb51950768e776ca598c8429a8eb5d442b6047fff87",
           "applications": {
             "gecko": {
               "strict_min_version": "128.0"
@@ -46,6 +46,16 @@
           "version": "1.0.6.3",
           "update_link": "https://github.com/Ponchik0/cybershoke-faceit-firefox/releases/download/v1.0.6.3/cybershoke-faceit-firefox-1.0.6.3.xpi",
           "update_hash": "sha256:15a823b0bf3ec8e3d8afcada5110ca70cfd69a59b23f3a6f9a169d6609773b6f",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "128.0"
+            }
+          }
+        },
+        {
+          "version": "1.0.6.0",
+          "update_link": "https://github.com/Ponchik0/cybershoke-faceit-firefox/releases/download/v1.0.6.0/cybershoke-faceit-firefox-1.0.6.0.xpi",
+          "update_hash": "sha256:32b4add36b758bcab580fca80652fee3ca6879c33da6ef8167e8a1945cff3803",
           "applications": {
             "gecko": {
               "strict_min_version": "128.0"
