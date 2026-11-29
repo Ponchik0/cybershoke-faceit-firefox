@@ -318,17 +318,41 @@
     return t("upToDate");
   }
 
+  function buildCustomBrandLockup(size = 24) {
+    const wrap = document.createElement("span");
+    wrap.className = "csx-ff-brand-lockup";
+    wrap.dataset.csxFfBrandLockup = "1";
+
+    const img = document.createElement("img");
+    img.src = api.runtime.getURL("icons/48.png");
+    img.alt = "Ponchik";
+    img.width = size;
+    img.height = size;
+    img.className = "csx-ff-brand-emblem";
+
+    const words = document.createElement("span");
+    words.className = "csx-ff-brand-words";
+
+    const top = document.createElement("span");
+    top.className = "csx-ff-brand-main";
+    top.textContent = "PONCHIK";
+
+    const sub = document.createElement("span");
+    sub.className = "csx-ff-brand-sub";
+    sub.textContent = "CYBERSHOKE";
+
+    words.append(top, sub);
+    wrap.append(img, words);
+    return wrap;
+  }
+
   function mountPopupHeaderControls() {
     const header = document.querySelector("main header");
     if (!header) return;
 
     const logoSpan = header.firstElementChild;
-    if (logoSpan && !logoSpan.querySelector("[data-csx-ff-brand-tag]")) {
-      const tag = document.createElement("span");
-      tag.className = "csx-ff-ponchik-tag";
-      tag.dataset.csxFfBrandTag = "1";
-      tag.textContent = "by Ponchik";
-      logoSpan.appendChild(tag);
+    if (logoSpan && !logoSpan.querySelector("[data-csx-ff-brand-lockup]")) {
+      logoSpan.replaceChildren(buildCustomBrandLockup(24));
     }
 
     // 1. Minimalist version button right beside the CYBERSHOKE logo (keeps footer untouched)
@@ -525,12 +549,8 @@
   function mountOptionsWidget() {
     const aside = document.querySelector("aside");
     const logoLink = aside?.firstElementChild;
-    if (logoLink && !aside.querySelector("[data-csx-ff-brand-tag]")) {
-      const tag = document.createElement("span");
-      tag.className = "csx-ff-ponchik-tag csx-ff-ponchik-tag--options";
-      tag.dataset.csxFfBrandTag = "1";
-      tag.textContent = "by Ponchik";
-      logoLink.after(tag);
+    if (logoLink && !logoLink.querySelector("[data-csx-ff-brand-lockup]")) {
+      logoLink.replaceChildren(buildCustomBrandLockup(30));
     }
 
     const versionBox = aside?.lastElementChild;

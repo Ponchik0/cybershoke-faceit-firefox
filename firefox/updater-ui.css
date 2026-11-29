@@ -833,3 +833,39 @@ aside > :last-child {
   margin-bottom: 4px;
   font-variant-numeric: tabular-nums;
 }
+
+/* Custom Ponchik × CyberShoke geometric brand lockup */
+.csx-ff-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.csx-ff-brand-emblem {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.csx-ff-brand-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.02;
+  letter-spacing: 0.05em;
+  font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+.csx-ff-brand-main {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.csx-ff-brand-sub {
+  font-size: 9px;
+  font-weight: 700;
+  color: #6080ff;
+  letter-spacing: 0.08em;
+}
