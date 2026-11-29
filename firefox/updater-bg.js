@@ -208,8 +208,8 @@
       let signed =
         typeof stateJson?.signed === "boolean" ? stateJson.signed : prev?.signed ?? null;
 
-      // Prefer whichever source reports the strictly newest version (avoids raw CDN 5-min lag).
-      if (ghRelease && compareVersions(latestVersion, ghRelease.version) <= 0) {
+      // Prefer live GitHub Releases API when available (avoids raw.githubusercontent.com 5-min CDN lag).
+      if (ghRelease) {
         latestVersion = ghRelease.version;
         if (ghRelease.xpiLink) updateLink = ghRelease.xpiLink;
         if (ghRelease.zipLink) zipLink = ghRelease.zipLink;
