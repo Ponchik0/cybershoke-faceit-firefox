@@ -73,6 +73,7 @@
 
     const shapes = svg.querySelectorAll("path, circle, rect, polygon");
     shapes.forEach((node) => {
+      if (node.closest("defs, mask, clipPath, pattern")) return;
       const cs = getComputedStyle(node);
       if (cs.stroke && cs.stroke !== "none" && !isDarkColor(cs.stroke)) {
         node.style.setProperty("stroke", color, "important");
