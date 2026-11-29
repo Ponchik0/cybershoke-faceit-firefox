@@ -5,7 +5,7 @@
         {
           "version": "1.0.5.1",
           "update_link": "https://github.com/bdiduk-dot/cybershoke-faceit-firefox/releases/download/v1.0.5.1/cybershoke-faceit-firefox-1.0.5.1.xpi",
-          "update_hash": "sha256:ab491f0df5c896251430fadb2dee0e5c75136f35e61497cf2ca5e60c2cfbc826",
+          "update_hash": "sha256:54cda8d2a6504c97aed60b349e6209ef35c5843230eb0de61ae77db98de979d5",
           "applications": {
             "gecko": {
               "strict_min_version": "128.0"

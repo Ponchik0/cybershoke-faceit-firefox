@@ -49,7 +49,7 @@ function patchHtmlFile(relPath) {
   const snippet = UI_HEAD_SNIPPET.replace(/\n/g, newline);
 
   if (/<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `${snippet}${newline}  </head>`);
+    html = html.replace(/[ \t]*<\/head>/i, `${snippet}${newline}  </head>`);
   } else {
     html = `${html}${newline}${snippet}${newline}`;
   }
@@ -98,6 +98,14 @@ export function applyFirefoxPatch() {
 
   for (const key of CHROMIUM_ONLY_MANIFEST_KEYS) {
     delete manifest[key];
+  }
+
+  if (Array.isArray(manifest.web_accessible_resources)) {
+    manifest.web_accessible_resources = manifest.web_accessible_resources.map((entry) => {
+      if (!entry || typeof entry !== "object") return entry;
+      const { use_dynamic_url: _drop, ...rest } = entry;
+      return rest;
+    });
   }
 
   manifest.version = targetVersion;
