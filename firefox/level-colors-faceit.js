@@ -7,16 +7,10 @@
 
   const STORAGE_KEY = "csxLevelColors";
   const DEFAULT_COLORS = {
-    1: "#eeeeee",
-    2: "#1ce400",
-    3: "#1ce400",
-    4: "#ffc800",
-    5: "#ffc800",
-    6: "#ffc800",
-    7: "#ffc800",
-    8: "#ff6309",
-    9: "#ff6309",
-    10: "#fe1f00"
+    1: "#eeeeee", 2: "#1ce400", 3: "#1ce400", 4: "#ffc800", 5: "#ffc800",
+    6: "#ffc800", 7: "#ffc800", 8: "#ff6309", 9: "#ff6309", 10: "#fe1f00",
+    11: "#ff2e63", 12: "#ff2e63", 13: "#ec4899", 14: "#d946ef", 15: "#d946ef",
+    16: "#c084fc", 17: "#a855f7", 18: "#8b5cf6", 19: "#38bdf8", 20: "#00e5ff"
   };
 
   let state = { enabled: false, preset: "classic", colors: { ...DEFAULT_COLORS } };
@@ -30,12 +24,12 @@
       el.getAttribute("alt") ||
       el.getAttribute("data-testid") ||
       "";
-    const labelMatch = /(?:skill\s*level|level|уровень)\s*[:#-]?\s*(10|[1-9])\b/i.exec(label);
+    const labelMatch = /(?:skill\s*level|level|уровень)\s*[:#-]?\s*(20|1[0-9]|[1-9])\b/i.exec(label);
     if (labelMatch) return Number(labelMatch[1]);
 
     if (el.tagName === "IMG") {
       const src = el.getAttribute("src") || "";
-      const srcMatch = /(?:skill[_-]?level|lvl)[_-]?(10|[1-9])\b/i.exec(src);
+      const srcMatch = /(?:skill[_-]?level|lvl)[_-]?(20|1[0-9]|[1-9])\b/i.exec(src);
       if (srcMatch) return Number(srcMatch[1]);
     }
 
@@ -44,7 +38,7 @@
       if (rect.width > 0 && rect.width <= 52 && rect.height > 0 && rect.height <= 52) {
         const textEl = el.querySelector("text");
         const txt = textEl?.textContent?.trim();
-        if (txt && /^(10|[1-9])$/.test(txt)) {
+        if (txt && /^(20|1[0-9]|[1-9])$/.test(txt)) {
           return Number(txt);
         }
       }
@@ -100,7 +94,7 @@
     );
     for (const el of candidates) {
       const lvl = detectLevelFromElement(el);
-      if (!lvl || lvl < 1 || lvl > 10) continue;
+      if (!lvl || lvl < 1 || lvl > 20) continue;
       const color = state.colors?.[lvl] || DEFAULT_COLORS[lvl];
       if (!color) continue;
 

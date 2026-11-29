@@ -35,28 +35,76 @@
 
   const LEVEL_PRESETS = {
     classic: {
-      label: { ru: "Classic", uk: "Classic", en: "Classic" },
-      colors: { 1: "#eeeeee", 2: "#1ce400", 3: "#1ce400", 4: "#ffc800", 5: "#ffc800", 6: "#ffc800", 7: "#ffc800", 8: "#ff6309", 9: "#ff6309", 10: "#fe1f00" }
+      label: { ru: "FACEIT Classic", uk: "FACEIT Classic", en: "FACEIT Classic" },
+      colors: {
+        1: "#eeeeee", 2: "#1ce400", 3: "#1ce400", 4: "#ffc800", 5: "#ffc800",
+        6: "#ffc800", 7: "#ffc800", 8: "#ff6309", 9: "#ff6309", 10: "#fe1f00",
+        11: "#ff2e63", 12: "#ff2e63", 13: "#ec4899", 14: "#d946ef", 15: "#d946ef",
+        16: "#c084fc", 17: "#a855f7", 18: "#8b5cf6", 19: "#38bdf8", 20: "#00e5ff"
+      }
     },
-    cyber: {
-      label: { ru: "Cyber Neon", uk: "Cyber Neon", en: "Cyber Neon" },
-      colors: { 1: "#94a3b8", 2: "#38bdf8", 3: "#22d3ee", 4: "#6080ff", 5: "#818cf8", 6: "#a855f7", 7: "#c084fc", 8: "#e879f9", 9: "#f43f5e", 10: "#ff2e97" }
+    cyberpunk: {
+      label: { ru: "Cyberpunk", uk: "Cyberpunk", en: "Cyberpunk" },
+      colors: {
+        1: "#94a3b8", 2: "#60a5fa", 3: "#38bdf8", 4: "#22d3ee", 5: "#06b6d4",
+        6: "#6080ff", 7: "#6366f1", 8: "#818cf8", 9: "#a855f7", 10: "#c084fc",
+        11: "#d946ef", 12: "#e879f9", 13: "#f472b6", 14: "#fb7185", 15: "#f43f5e",
+        16: "#ff2e97", 17: "#ff1f8f", 18: "#ff4d6d", 19: "#00f5d4", 20: "#00e5ff"
+      }
     },
-    emerald: {
+    toxic: {
       label: { ru: "Toxic Matrix", uk: "Toxic Matrix", en: "Toxic Matrix" },
-      colors: { 1: "#cbd5e1", 2: "#a7f3d0", 3: "#6ee7b7", 4: "#34d399", 5: "#10b981", 6: "#22c55e", 7: "#4ade80", 8: "#84cc16", 9: "#a3e635", 10: "#00ff88" }
+      colors: {
+        1: "#cbd5e1", 2: "#a7f3d0", 3: "#6ee7b7", 4: "#34d399", 5: "#10b981",
+        6: "#059669", 7: "#22c55e", 8: "#4ade80", 9: "#84cc16", 10: "#a3e635",
+        11: "#bef264", 12: "#d9f99d", 13: "#65a30d", 14: "#4d7c0f", 15: "#16a34a",
+        16: "#00ff9d", 17: "#00ff7f", 18: "#39ff14", 19: "#76ff03", 20: "#00ff66"
+      }
     },
-    crimson: {
-      label: { ru: "Crimson Fury", uk: "Crimson Fury", en: "Crimson Fury" },
-      colors: { 1: "#e2e8f0", 2: "#fde047", 3: "#facc15", 4: "#fbbf24", 5: "#fb923c", 6: "#f97316", 7: "#ea580c", 8: "#ef4444", 9: "#dc2626", 10: "#ff003c" }
+    bloodmoon: {
+      label: { ru: "Blood Moon", uk: "Blood Moon", en: "Blood Moon" },
+      colors: {
+        1: "#d4d4d8", 2: "#fde047", 3: "#facc15", 4: "#fbbf24", 5: "#f59e0b",
+        6: "#fb923c", 7: "#f97316", 8: "#ea580c", 9: "#ef4444", 10: "#dc2626",
+        11: "#b91c1c", 12: "#e11d48", 13: "#be123c", 14: "#f43f5e", 15: "#ff2a55",
+        16: "#ff1a4b", 17: "#ff003c", 18: "#ff3366", 19: "#ff5c8a", 20: "#ff0040"
+      }
     },
-    ice: {
-      label: { ru: "Arctic Ice", uk: "Arctic Ice", en: "Arctic Ice" },
-      colors: { 1: "#f8fafc", 2: "#e0f2fe", 3: "#bae6fd", 4: "#7dd3fc", 5: "#38bdf8", 6: "#0ea5e9", 7: "#3b82f6", 8: "#6080ff", 9: "#4f46e5", 10: "#00e5ff" }
+    frostbite: {
+      label: { ru: "Frostbite", uk: "Frostbite", en: "Frostbite" },
+      colors: {
+        1: "#f8fafc", 2: "#e0f2fe", 3: "#bae6fd", 4: "#7dd3fc", 5: "#38bdf8",
+        6: "#0ea5e9", 7: "#0284c7", 8: "#3b82f6", 9: "#2563eb", 10: "#6080ff",
+        11: "#4f46e5", 12: "#6366f1", 13: "#818cf8", 14: "#a5b4fc", 15: "#67e8f9",
+        16: "#22d3ee", 17: "#06b6d4", 18: "#00e5ff", 19: "#7df9ff", 20: "#b8ffff"
+      }
     },
-    gold: {
-      label: { ru: "Gold Prestige", uk: "Gold Prestige", en: "Gold Prestige" },
-      colors: { 1: "#d6d3d1", 2: "#cd7f32", 3: "#d97706", 4: "#f59e0b", 5: "#fbbf24", 6: "#fcd34d", 7: "#fde047", 8: "#fef08a", 9: "#ffdf6b", 10: "#ffd700" }
+    royalgold: {
+      label: { ru: "Royal Gold", uk: "Royal Gold", en: "Royal Gold" },
+      colors: {
+        1: "#d6d3d1", 2: "#b45309", 3: "#cd7f32", 4: "#d97706", 5: "#f59e0b",
+        6: "#fbbf24", 7: "#fcd34d", 8: "#fde047", 9: "#fef08a", 10: "#ffd700",
+        11: "#ffcf33", 12: "#ffc400", 13: "#ffb700", 14: "#ffa600", 15: "#ffe066",
+        16: "#ffea85", 17: "#fff3b0", 18: "#ffd166", 19: "#ffca3a", 20: "#ffe66d"
+      }
+    },
+    synthwave: {
+      label: { ru: "Synthwave", uk: "Synthwave", en: "Synthwave" },
+      colors: {
+        1: "#e9d5ff", 2: "#d8b4fe", 3: "#c084fc", 4: "#a855f7", 5: "#9333ea",
+        6: "#7e22ce", 7: "#e879f9", 8: "#d946ef", 9: "#ec4899", 10: "#ff2e97",
+        11: "#ff4d8d", 12: "#ff6b6b", 13: "#ff8e53", 14: "#ffa94d", 15: "#ffd43b",
+        16: "#ff70a6", 17: "#ff9770", 18: "#ffd670", 19: "#e0aaff", 20: "#ff00cc"
+      }
+    },
+    obsidian: {
+      label: { ru: "Obsidian Ice", uk: "Obsidian Ice", en: "Obsidian Ice" },
+      colors: {
+        1: "#475569", 2: "#64748b", 3: "#78859b", 4: "#94a3b8", 5: "#a8b5c8",
+        6: "#cbd5e1", 7: "#dbe4ef", 8: "#e2e8f0", 9: "#f1f5f9", 10: "#ffffff",
+        11: "#e2e8f0", 12: "#cbd5e1", 13: "#94a3b8", 14: "#7dd3fc", 15: "#93c5fd",
+        16: "#bfdbfe", 17: "#dbeafe", 18: "#eff6ff", 19: "#f8fafc", 20: "#ffffff"
+      }
     }
   };
 
@@ -1787,7 +1835,7 @@
     }
 
     gridEl.textContent = "";
-    for (let lvl = 1; lvl <= 10; lvl += 1) {
+    for (let lvl = 1; lvl <= 20; lvl += 1) {
       const color = levelColors.colors[lvl] || LEVEL_PRESETS.classic.colors[lvl];
       const item = document.createElement("label");
       item.className = "csx-wp-lvl-item";
