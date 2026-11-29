@@ -41,7 +41,9 @@
 
     // 1. FACEIT native data-level attribute (most reliable)
     const dataLevel =
-      svg.getAttribute("data-level") || svg.parentElement?.getAttribute("data-level") || "";
+      svg.getAttribute("data-level") ||
+      svg.closest("[data-level]")?.getAttribute("data-level") ||
+      "";
     if (/^(20|1[0-9]|[1-9])$/.test(dataLevel.trim())) {
       return Number(dataLevel.trim());
     }
@@ -53,10 +55,11 @@
       return Number(txt);
     }
 
-    // 3. Explicit aria-label / title on the svg or immediate parent
+    // 3. Explicit aria-label / title / <title> on the svg or immediate parent
     const label =
       svg.getAttribute("aria-label") ||
       svg.getAttribute("title") ||
+      svg.querySelector("title")?.textContent ||
       svg.parentElement?.getAttribute("aria-label") ||
       svg.parentElement?.getAttribute("title") ||
       "";
@@ -75,10 +78,19 @@
     shapes.forEach((node) => {
       if (node.closest("defs, mask, clipPath, pattern")) return;
       const cs = getComputedStyle(node);
-      if (cs.stroke && cs.stroke !== "none" && !isDarkColor(cs.stroke)) {
+      const strokeAttr = (node.getAttribute("stroke") || "").toLowerCase();
+      const fillAttr = (node.getAttribute("fill") || "").toLowerCase();
+
+      if (
+        strokeAttr === "currentcolor" ||
+        (cs.stroke && cs.stroke !== "none" && !isDarkColor(cs.stroke))
+      ) {
         node.style.setProperty("stroke", color, "important");
       }
-      if (cs.fill && cs.fill !== "none" && !isDarkColor(cs.fill)) {
+      if (
+        fillAttr === "currentcolor" ||
+        (cs.fill && cs.fill !== "none" && !isDarkColor(cs.fill))
+      ) {
         node.style.setProperty("fill", color, "important");
       }
     });
