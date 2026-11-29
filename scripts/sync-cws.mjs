@@ -14,6 +14,7 @@ const PRESERVE_ROOT_ENTRIES = new Set([
   "README.md",
   "README_RU.txt",
   "CHANGELOG.md",
+  "update.cmd",
   "cws-state.json",
   "dist",
   "firefox",

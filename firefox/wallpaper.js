@@ -785,7 +785,9 @@
 
   async function checkWallhavenPermission() {
     try {
-      const has = await api.permissions.contains({ origins: ["https://wallhaven.cc/*"] });
+      const has = await api.permissions.contains({
+        origins: ["https://wallhaven.cc/*"]
+      });
       $("ws-perm-banner").hidden = has;
       return has;
     } catch {
@@ -1099,13 +1101,20 @@
     });
 
     $("ws-perm-btn").addEventListener("click", async () => {
-      const granted = await api.permissions
-        .request({ origins: ["https://wallhaven.cc/*", "https://*.wallhaven.cc/*"] })
-        .catch(() => false);
-      if (granted) {
-        $("ws-perm-banner").hidden = true;
-        void loadWallhaven(false);
+      try {
+        const granted = await api.permissions.request({
+          origins: ["https://wallhaven.cc/*", "https://*.wallhaven.cc/*"]
+        });
+        if (granted) {
+          $("ws-perm-banner").hidden = true;
+          void loadWallhaven(false);
+          return;
+        }
+      } catch {
+        // Fallback below if browser denies or prompt is unavailable.
       }
+      $("ws-perm-text").textContent =
+        "Откройте about:addons → CYBERSHOKE → Разрешения и включите доступ к wallhaven.cc";
     });
 
     $("lib-file").addEventListener("change", (e) => {

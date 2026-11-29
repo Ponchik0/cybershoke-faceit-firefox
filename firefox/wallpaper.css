@@ -21,6 +21,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -81,11 +85,12 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: rgba(17, 20, 28, 0.84);
-  backdrop-filter: blur(20px) saturate(1.25);
-  border: 1px solid var(--csx-border);
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: rgba(19, 24, 33, 0.92);
+  backdrop-filter: blur(22px) saturate(1.2);
+  border: 1px solid rgba(104, 117, 161, 0.22);
+  box-shadow: 0 8px 24px rgba(5, 8, 15, 0.35);
   flex-wrap: wrap;
 }
 
@@ -221,10 +226,11 @@ html, body {
 }
 
 .csx-wp-main {
-  background: rgba(17, 20, 28, 0.82);
-  backdrop-filter: blur(22px) saturate(1.2);
-  border: 1px solid var(--csx-border);
-  border-radius: 12px;
+  background: rgba(17, 20, 28, 0.9);
+  backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid rgba(104, 117, 161, 0.22);
+  box-shadow: 0 12px 32px rgba(5, 8, 15, 0.4);
+  border-radius: 10px;
   padding: 18px;
   min-width: 0;
 }
@@ -830,10 +836,11 @@ html, body {
 }
 
 .csx-wp-preview-card {
-  border-radius: 12px;
-  border: 1px solid var(--csx-border);
-  background: rgba(18, 20, 28, var(--csx-panel-alpha));
-  backdrop-filter: blur(18px) saturate(1.2);
+  border-radius: 10px;
+  border: 1px solid rgba(104, 117, 161, 0.22);
+  background: rgba(17, 20, 28, var(--csx-panel-alpha));
+  backdrop-filter: blur(20px) saturate(1.25);
+  box-shadow: 0 12px 28px rgba(5, 8, 15, 0.42);
   padding: 14px;
   display: flex;
   flex-direction: column;

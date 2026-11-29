@@ -66,6 +66,7 @@
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const res = await fetch(`https://wallhaven.cc/api/v1/search?${search.toString()}`, {
+        headers: { Accept: "application/json" },
         credentials: "omit",
         cache: "no-store",
         signal: controller.signal

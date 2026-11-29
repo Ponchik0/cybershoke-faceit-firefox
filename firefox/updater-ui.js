@@ -396,7 +396,7 @@
       actions.append(primaryBtn, recheckBtn, githubBtn);
       popover.append(head, rows, actions);
       verWrap.append(verBtn, popover);
-      logoSpan.appendChild(verWrap);
+      logoSpan.after(verWrap);
 
       primaryBtn.addEventListener("click", () => {
         if (state.status === "update_available") {
@@ -500,7 +500,8 @@
       wpBtn.appendChild(createWallpaperIcon(19));
       wpBtn.addEventListener("click", openWallpaperStudio);
 
-      if (logoSpan) logoSpan.after(wpBtn);
+      const anchor = header.querySelector("[data-csx-ff-ver]") || logoSpan;
+      if (anchor) anchor.after(wpBtn);
       else header.prepend(wpBtn);
 
       const renderWp = () => {
