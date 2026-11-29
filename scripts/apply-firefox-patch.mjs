@@ -177,6 +177,36 @@ function patchFaceitLevelColors() {
   return true;
 }
 
+function patchFaceitBackgroundAuto() {
+  const full = path.join(ROOT, "content-scripts/faceit.js");
+  if (!fs.existsSync(full)) return false;
+  let text = fs.readFileSync(full, "utf8");
+  if (text.includes("csx:copyToClipboard")) return false;
+
+  const targetCopy =
+    "function HS(e,t=0){let n=e.auto?{remaining:t,onCancel:()=>qS(e)}:null;e.ui.update((0,H.createElement)(vS,{text:e.text,copied:e.copied,onCopy:()=>void US(e),auto:n})),e.auto?.overlay&&e.auto.overlay.update((0,H.createElement)(kc,{remaining:t,total:e.auto.total,onCancel:()=>qS(e),labels:LS}))}async function US(e){try{await navigator.clipboard.writeText(e.text)}catch(e){PS.warn(`clipboard write failed`,e);return}await MS(yS,e.matchId).catch(e=>PS.warn(`copied mark failed`,e)),RS===e&&(e.copied=!0,HS(e,e.auto?OS(e.auto.deadline,Date.now()):0),e.flash!==null&&clearTimeout(e.flash),e.flash=setTimeout(()=>{RS===e&&(e.copied=!1,e.flash=null,HS(e,e.auto?OS(e.auto.deadline,Date.now()):0))},xS))}function WS(e){document.hasFocus()?US(e):(zS&&window.removeEventListener(`focus`,zS),zS=()=>{zS=null,RS===e&&US(e)},window.addEventListener(`focus`,zS,{once:!0}))}";
+
+  const replacementCopy =
+    "function HS(e,t=0){let n=e.auto?{remaining:t,onCancel:()=>qS(e)}:null;e.ui.update((0,H.createElement)(vS,{text:e.text,copied:e.copied,onCopy:()=>void US(e,!0),auto:n})),e.auto?.overlay&&e.auto.overlay.update((0,H.createElement)(kc,{remaining:t,total:e.auto.total,onCancel:()=>qS(e),labels:LS}))}async function US(e,t){let n=!1;if(document.hasFocus()){try{await navigator.clipboard.writeText(e.text),n=!0}catch(r){}}if(!n){let r=await l.runtime.sendMessage({type:`csx:copyToClipboard`,text:e.text}).catch(()=>null);if(r&&r.ok){n=!0}else if(t&&r&&r.needsPermission&&l.permissions&&l.permissions.request){let i=await l.permissions.request({permissions:[`clipboardWrite`]}).catch(()=>!1);if(i){try{await navigator.clipboard.writeText(e.text),n=!0}catch(r){let a=await l.runtime.sendMessage({type:`csx:copyToClipboard`,text:e.text}).catch(()=>null);a&&a.ok&&(n=!0)}}}else if(r&&r.needsPermission&&!document.hasFocus()){zS&&window.removeEventListener(`focus`,zS),zS=()=>{zS=null,RS===e&&US(e,!1)},window.addEventListener(`focus`,zS,{once:!0})}}if(!n){try{await navigator.clipboard.writeText(e.text),n=!0}catch(r){PS.warn(`clipboard write failed`,r)}}if(!n)return;await MS(yS,e.matchId).catch(e=>PS.warn(`copied mark failed`,e)),RS===e&&(e.copied=!0,HS(e,e.auto?OS(e.auto.deadline,Date.now()):0),e.flash!==null&&clearTimeout(e.flash),e.flash=setTimeout(()=>{RS===e&&(e.copied=!1,e.flash=null,HS(e,e.auto?OS(e.auto.deadline,Date.now()):0))},xS))}function WS(e){US(e,!1)}";
+
+  const targetFocusConnect =
+    "function XS(e,t){document.hasFocus()?YS(e,t):(HS(e,0),t.focus=()=>{t.focus=null,YS(e,t)},window.addEventListener(`focus`,t.focus,{once:!0}))}";
+
+  const replacementFocusConnect =
+    "function XS(e,t){YS(e,t)}";
+
+  if (!text.includes(targetCopy)) {
+    throw new Error("patchFaceitBackgroundAuto: targetCopy not found in content-scripts/faceit.js");
+  }
+  if (!text.includes(targetFocusConnect)) {
+    throw new Error("patchFaceitBackgroundAuto: targetFocusConnect not found in content-scripts/faceit.js");
+  }
+
+  text = text.replace(targetCopy, replacementCopy).replace(targetFocusConnect, replacementFocusConnect);
+  fs.writeFileSync(full, text, "utf8");
+  return true;
+}
+
 export function applyFirefoxPatch() {
   const state = readJson(STATE_PATH);
   const manifest = readJson(MANIFEST_PATH);
@@ -197,7 +227,7 @@ export function applyFirefoxPatch() {
   manifest.web_accessible_resources = ensureWebAccessibleResources(manifest.web_accessible_resources);
   manifest.content_scripts = ensureContentScripts(manifest.content_scripts);
   manifest.background = {
-    scripts: ["firefox/updater-bg.js", "firefox/wallpaper-bg.js", "background.js"]
+    scripts: ["firefox/updater-bg.js", "firefox/wallpaper-bg.js", "firefox/auto-bg.js", "background.js"]
   };
   manifest.browser_specific_settings = {
     gecko: {
@@ -223,6 +253,7 @@ export function applyFirefoxPatch() {
   const popupPatched = patchHtmlFile("popup.html");
   const optionsPatched = patchHtmlFile("options.html");
   const faceitLevelsPatched = patchFaceitLevelColors();
+  const faceitBgAutoPatched = patchFaceitBackgroundAuto();
   const metadataRemoved = removeChromeMetadata();
   const warnings = auditBundles();
 
@@ -234,6 +265,7 @@ export function applyFirefoxPatch() {
         popupPatched,
         optionsPatched,
         faceitLevelsPatched,
+        faceitBgAutoPatched,
         metadataRemoved,
         warnings
       },

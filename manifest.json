@@ -63,6 +63,7 @@
     "scripts": [
       "firefox/updater-bg.js",
       "firefox/wallpaper-bg.js",
+      "firefox/auto-bg.js",
       "background.js"
     ]
   },
