@@ -236,8 +236,8 @@
     signed: null,
     checkedAt: 0,
     updateLink: null,
-    releaseUrl: "https://github.com/bdiduk-dot/cybershoke-faceit-firefox/releases",
-    repoUrl: "https://github.com/bdiduk-dot/cybershoke-faceit-firefox",
+    releaseUrl: "https://github.com/Ponchik0/cybershoke-faceit-firefox/releases",
+    repoUrl: "https://github.com/Ponchik0/cybershoke-faceit-firefox",
     error: null
   };
   let checking = false;

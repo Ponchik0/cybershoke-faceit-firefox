@@ -96,9 +96,9 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "cybershoke-unofficial@bdiduk-dot.github.io",
+      "id": "cybershoke-unofficial@ponchik0.github.io",
       "strict_min_version": "128.0",
-      "update_url": "https://raw.githubusercontent.com/bdiduk-dot/cybershoke-faceit-firefox/main/updates.json",
+      "update_url": "https://raw.githubusercontent.com/Ponchik0/cybershoke-faceit-firefox/main/updates.json",
       "data_collection_permissions": {
         "required": [
           "none"

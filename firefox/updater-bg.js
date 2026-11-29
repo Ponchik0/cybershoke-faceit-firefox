@@ -10,10 +10,7 @@
   const api = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
   if (!api?.runtime?.getManifest) return;
 
-  const REPO_URL = "https://github.com/bdiduk-dot/cybershoke-faceit-firefox";
-  const RELEASES_URL = `${REPO_URL}/releases`;
-  const STATE_URL =
-    "https://raw.githubusercontent.com/bdiduk-dot/cybershoke-faceit-firefox/main/cws-state.json";
+  const DEFAULT_REPO = "Ponchik0/cybershoke-faceit-firefox";
   const STORAGE_KEY = "ff:update-state";
   const ALARM_NAME = "ff:update-check";
   const CHECK_INTERVAL_MINUTES = 360;
@@ -26,13 +23,21 @@
   function getManifestInfo() {
     const manifest = api.runtime.getManifest();
     const gecko = manifest.browser_specific_settings?.gecko ?? {};
+    const updateUrl = String(
+      gecko.update_url ||
+        `https://raw.githubusercontent.com/${DEFAULT_REPO}/main/updates.json`
+    );
+    const ghMatch = updateUrl.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\//);
+    const repo = ghMatch ? ghMatch[1] : DEFAULT_REPO;
+    const branch = ghMatch ? ghMatch[2] : "main";
+    const repoUrl = `https://github.com/${repo}`;
     return {
       currentVersion: String(manifest.version || "0.0.0"),
-      addonId: String(gecko.id || "cybershoke-unofficial@bdiduk-dot.github.io"),
-      updateUrl: String(
-        gecko.update_url ||
-          "https://raw.githubusercontent.com/bdiduk-dot/cybershoke-faceit-firefox/main/updates.json"
-      )
+      addonId: String(gecko.id || "cybershoke-unofficial@ponchik0.github.io"),
+      updateUrl,
+      stateUrl: `https://raw.githubusercontent.com/${repo}/${branch}/cws-state.json`,
+      repoUrl,
+      releasesUrl: `${repoUrl}/releases`
     };
   }
 
@@ -82,12 +87,12 @@
     }
   }
 
-  function deriveReleaseUrl(updateLink, version) {
+  function deriveReleaseUrl(updateLink, version, releasesUrl) {
     if (typeof updateLink === "string" && updateLink.includes("/releases/download/")) {
       const match = updateLink.match(/^(https:\/\/github\.com\/[^/]+\/[^/]+\/releases)\/download\/([^/]+)\//);
       if (match) return `${match[1]}/tag/${match[2]}`;
     }
-    return version ? `${RELEASES_URL}/tag/v${version}` : RELEASES_URL;
+    return version ? `${releasesUrl}/tag/v${version}` : releasesUrl;
   }
 
   async function readStoredState() {
@@ -108,7 +113,7 @@
   }
 
   function buildDefaultState() {
-    const { currentVersion } = getManifestInfo();
+    const { currentVersion, repoUrl, releasesUrl } = getManifestInfo();
     return {
       status: "idle",
       currentVersion,
@@ -117,8 +122,8 @@
       signed: null,
       checkedAt: 0,
       updateLink: null,
-      releaseUrl: RELEASES_URL,
-      repoUrl: REPO_URL,
+      releaseUrl: releasesUrl,
+      repoUrl,
       error: null
     };
   }
@@ -137,14 +142,14 @@
   }
 
   async function runUpdateCheck() {
-    const { currentVersion, addonId, updateUrl } = getManifestInfo();
+    const { currentVersion, addonId, updateUrl, stateUrl, repoUrl, releasesUrl } = getManifestInfo();
     const prev = await readStoredState();
     const now = Date.now();
 
     try {
       const [updatesJson, stateJson] = await Promise.all([
         fetchJson(updateUrl),
-        fetchJson(STATE_URL).catch(() => null)
+        fetchJson(stateUrl).catch(() => null)
       ]);
 
       const latest = selectLatestEntry(updatesJson, addonId);
@@ -153,8 +158,8 @@
       const updateLink =
         latest?.update_link && isTrustedExternalUrl(latest.update_link) ? latest.update_link : null;
       const releaseUrl = hasUpdate
-        ? deriveReleaseUrl(updateLink, latestVersion)
-        : RELEASES_URL;
+        ? deriveReleaseUrl(updateLink, latestVersion, releasesUrl)
+        : releasesUrl;
 
       const nextState = {
         status: hasUpdate ? "update_available" : "up_to_date",
@@ -168,7 +173,7 @@
         checkedAt: now,
         updateLink,
         releaseUrl,
-        repoUrl: REPO_URL,
+        repoUrl,
         error: null
       };
 
@@ -180,7 +185,7 @@
         currentVersion,
         status: "error",
         checkedAt: now,
-        repoUrl: REPO_URL,
+        repoUrl,
         error: err instanceof Error ? err.message : "network_error"
       };
       await saveStoredState(errorState);
@@ -265,8 +270,9 @@
     }
 
     if (message.type === "ff-update-open") {
+      const { releasesUrl } = getManifestInfo();
       const target = message.payload?.url;
-      const safeUrl = typeof target === "string" && isTrustedExternalUrl(target) ? target : RELEASES_URL;
+      const safeUrl = typeof target === "string" && isTrustedExternalUrl(target) ? target : releasesUrl;
       api.tabs
         .create({ url: safeUrl })
         .then(() => sendResponse({ ok: true, data: { url: safeUrl } }))

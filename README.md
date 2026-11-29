@@ -18,7 +18,7 @@
 ### Временная установка (без подписи Mozilla)
 1. Откройте `about:debugging#/runtime/this-firefox` в Firefox или Zen Browser.
 2. Нажмите **«Загрузить временное дополнение…»** (*Load Temporary Add-on*).
-3. Выберите `manifest.json` из корня папки или `.zip` / `.xpi` из [Releases](https://github.com/bdiduk-dot/cybershoke-faceit-firefox/releases).
+3. Выберите `manifest.json` из корня папки или `.zip` / `.xpi` из [Releases](https://github.com/Ponchik0/cybershoke-faceit-firefox/releases).
 
 ### Постоянная установка и автообновление (Unlisted Signing)
 В стандартном Firefox Release и Zen Browser постоянная установка `.xpi` и фоновое автообновление через `update_url` работают только с **подписанным** `.xpi` (в Firefox Developer Edition / Nightly / ESR можно отключить `xpinstall.signatures.required = false` в `about:config`).

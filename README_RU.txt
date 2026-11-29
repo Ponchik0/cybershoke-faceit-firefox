@@ -4,7 +4,7 @@ CYBERSHOKE для Firefox / Zen (неофициальный порт)
 1. Откройте about:debugging#/runtime/this-firefox
 2. Нажмите «Загрузить временное дополнение…» / Load Temporary Add-on
 3. Выберите manifest.json из этой папки или архив .zip/.xpi из GitHub Releases:
-   https://github.com/bdiduk-dot/cybershoke-faceit-firefox/releases
+   https://github.com/Ponchik0/cybershoke-faceit-firefox/releases
 
 Постоянная установка и фоновое автообновление через GitHub (updates.json):
 - Требуют подписанный Mozilla AMO (.xpi, канал unlisted) либо браузер с поддержкой
