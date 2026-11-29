@@ -488,26 +488,47 @@ main header > :first-child {
 .csx-ff-nav-wp {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: 14px;
+  height: 44px;
+  padding: 0 14px;
   margin-top: 2px;
-  border-radius: 8px;
-  color: #8f9bb3;
+  border-radius: 10px;
+  color: #b7c2d6;
   text-decoration: none;
+  font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
+.csx-ff-nav-wp svg {
+  color: #5b6a94;
+  flex-shrink: 0;
+  transition: color 140ms ease;
+}
+
 .csx-ff-nav-wp:hover {
   background: rgba(145, 175, 253, 0.08);
-  color: #d3ddeb;
+  color: #ffffff;
+}
+
+.csx-ff-nav-wp:hover svg {
+  color: #8fa3d9;
 }
 
 .csx-ff-nav-wp.is-active {
-  background: rgba(96, 128, 255, 0.16);
+  background: #1b2236;
   color: #6080ff;
+}
+
+.csx-ff-nav-wp.is-active svg {
+  color: #6080ff;
+}
+
+aside nav.csx-ff-nav-wp-active > :not([data-csx-ff-nav-wp]) {
+  background: transparent !important;
+  color: #b7c2d6 !important;
 }
 
 main.csx-ff-main-wp-mode > :not([data-csx-ff-wp-frame]) {

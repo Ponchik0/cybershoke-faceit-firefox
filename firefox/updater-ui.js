@@ -536,14 +536,6 @@
     const versionBox = aside?.lastElementChild;
     if (!versionBox || versionBox.querySelector("[data-csx-ff-updater]")) return;
 
-    const wpBtn = document.createElement("button");
-    wpBtn.type = "button";
-    wpBtn.className = "csx-ff-wp-opt-btn";
-    const wpIcon = createWallpaperIcon(15);
-    const wpLabel = document.createElement("span");
-    wpBtn.append(wpIcon, wpLabel);
-    wpBtn.addEventListener("click", openWallpaperStudio);
-
     const block = document.createElement("div");
     block.className = "csx-ff-options-block";
     block.dataset.csxFfUpdater = "options";
@@ -570,7 +562,7 @@
 
     actions.append(actionBtn, recheckBtn, ghBtn);
     block.append(metaLine, actions);
-    versionBox.append(block, wpBtn);
+    versionBox.append(block);
 
     actionBtn.addEventListener("click", () => {
       if (state.status === "update_available") {
@@ -617,7 +609,6 @@
       recheckBtn.disabled = checking;
       recheckBtn.title = t("checkBtn");
       ghBtn.title = t("openGithub");
-      wpLabel.textContent = t("wallpaperBtn");
     }
 
     listeners.add(render);
