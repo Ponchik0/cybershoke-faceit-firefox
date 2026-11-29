@@ -4,22 +4,22 @@
   display: none !important;
 }
 
-/* Subtle 'by Ponchik' signature badge beside CYBERSHOKE brand */
+/* Subtle borderless 'by Ponchik' signature badge beside CYBERSHOKE brand */
 .csx-ff-ponchik-tag {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  margin: 4px 0 0 6px;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: rgba(96, 128, 255, 0.12);
-  border: 1px solid rgba(96, 128, 255, 0.28);
-  color: #9eb3ff;
+  margin: 2px 0 0 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(96, 128, 255, 0.13);
+  border: none;
+  color: #96abff;
   font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.15;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
   white-space: nowrap;
   user-select: none;
   flex-shrink: 0;
@@ -28,6 +28,7 @@
 .csx-ff-ponchik-tag--options {
   align-self: flex-start;
   margin: -6px 0 10px 4px;
+  padding: 2px 6px;
   font-size: 10px;
 }
 
@@ -37,46 +38,45 @@
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  margin-right: 4px;
+  margin-right: 0;
   font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 
 .csx-ff-ver-btn {
   appearance: none;
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
   color: #778597;
-  height: 26px;
-  padding: 0 7px;
+  height: 24px;
+  padding: 0 5px;
   border-radius: 6px;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .csx-ff-ver-btn:hover {
-  background: rgba(145, 175, 253, 0.09);
+  background: rgba(145, 175, 253, 0.1);
   color: #d3ddeb;
 }
 
 .csx-ff-ver-btn[data-status="update_available"] {
-  background: rgba(96, 128, 255, 0.16);
-  border-color: rgba(96, 128, 255, 0.42);
-  color: #b7c6ff;
+  background: rgba(96, 128, 255, 0.18);
+  border: none;
+  color: #b4c4ff;
   font-weight: 600;
 }
 
 .csx-ff-ver-btn[data-status="update_available"]:hover {
-  background: rgba(96, 128, 255, 0.24);
-  border-color: rgba(122, 147, 255, 0.65);
+  background: rgba(96, 128, 255, 0.28);
   color: #ffffff;
 }
 
@@ -95,9 +95,9 @@
   appearance: none;
   background: transparent;
   border: 0;
-  border-radius: 8px;
-  width: 32px;
-  height: 32px;
+  border-radius: 7px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   flex: none;
   display: inline-flex;
@@ -471,4 +471,13 @@ input[type="range"]:focus-visible::-moz-range-thumb {
 input[type="range"]:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* Keep popup header compact so right-side toggle never clips */
+main header {
+  gap: 4px !important;
+}
+
+main header > :first-child {
+  min-width: 0;
 }

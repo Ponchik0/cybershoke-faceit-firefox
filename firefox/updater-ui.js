@@ -447,8 +447,8 @@
         verBtn.dataset.status = state.status;
         verBtn.setAttribute("aria-expanded", String(popoverOpen));
         verBtn.textContent = hasUpdate
-          ? `→ v${state.latestVersion}`
-          : `v${state.currentVersion}`;
+          ? `↑ ${state.latestVersion}`
+          : `${state.currentVersion}`;
         verBtn.title = `${t("updatesTitle")}: ${getStatusText()}`;
 
         popover.dataset.open = String(popoverOpen);

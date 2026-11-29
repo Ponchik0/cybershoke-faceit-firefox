@@ -124,9 +124,9 @@ html, body {
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 5px;
-  background: rgba(96, 128, 255, 0.12);
-  border: 1px solid rgba(96, 128, 255, 0.28);
-  color: #9eb3ff;
+  background: rgba(96, 128, 255, 0.14);
+  border: none;
+  color: #9bb0ff;
   letter-spacing: 0.02em;
 }
 
