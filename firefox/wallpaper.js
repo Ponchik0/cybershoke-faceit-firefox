@@ -89,7 +89,11 @@
       prevLabel: "Live-превью на FACEIT",
       quickTitle: "Быстрая настройка",
       quickPanel: "Прозрачность",
-      quickDim: "Затемнение"
+      quickDim: "Затемнение",
+      sortToplist: "Топ",
+      sortFavorites: "Избранное",
+      sortDate: "Новые",
+      sortRandom: "Случайные"
     },
     uk: {
       tabWorkshop: "Майстерня",
@@ -139,7 +143,11 @@
       prevLabel: "Live-прев'ю на FACEIT",
       quickTitle: "Швидке налаштування",
       quickPanel: "Прозорість",
-      quickDim: "Затемнення"
+      quickDim: "Затемнення",
+      sortToplist: "Топ",
+      sortFavorites: "Обране",
+      sortDate: "Нові",
+      sortRandom: "Випадкові"
     },
     en: {
       tabWorkshop: "Workshop",
@@ -189,7 +197,11 @@
       prevLabel: "FACEIT Live Preview",
       quickTitle: "Quick Tuning",
       quickPanel: "Transparency",
-      quickDim: "Dim"
+      quickDim: "Dim",
+      sortToplist: "Top",
+      sortFavorites: "Favorites",
+      sortDate: "Newest",
+      sortRandom: "Random"
     }
   };
 
@@ -286,6 +298,10 @@
     $("quick-title").textContent = t("quickTitle");
     $("quick-lbl-panel").textContent = t("quickPanel");
     $("quick-lbl-dim").textContent = t("quickDim");
+    $("sort-toplist").textContent = t("sortToplist");
+    $("sort-favorites").textContent = t("sortFavorites");
+    $("sort-date").textContent = t("sortDate");
+    $("sort-random").textContent = t("sortRandom");
   }
 
   function syncStageVisuals() {
