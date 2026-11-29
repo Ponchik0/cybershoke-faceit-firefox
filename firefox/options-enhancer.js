@@ -270,13 +270,23 @@
     } else {
       main.classList.remove("csx-ff-main-wp-mode");
       if (frame) frame.hidden = true;
-      if (window.location.hash === PROFILE_HASH) {
-        mountProfileLevelColors();
-        mountProfileExportCard();
-      } else if (window.location.hash === MATCHROOM_HASH) {
-        mountMatchroomSoundPack();
+      mountMatchroomSoundPack();
+      mountProfileLevelColors();
+      mountProfileExportCard();
+    }
+  }
+
+  function findSectionContainer(patterns) {
+    const main = document.querySelector("main");
+    if (!main) return null;
+    const headings = main.querySelectorAll("h1, h2, h3");
+    for (const h of headings) {
+      const txt = h.textContent?.trim() || "";
+      if (patterns.some((re) => re.test(txt))) {
+        return h.closest("section") || h.parentElement?.parentElement || h.parentElement;
       }
     }
+    return null;
   }
 
   function renderProfileLevelCard(card) {
@@ -341,19 +351,11 @@
   }
 
   function mountProfileLevelColors() {
-    if (window.location.hash !== PROFILE_HASH) return;
     const main = document.querySelector("main");
-    if (!main) return;
+    if (!main || main.querySelector("[data-csx-ff-profile-levels]")) return;
 
-    const existing = main.querySelector("[data-csx-ff-profile-levels]");
-    if (existing) return;
-
-    // Find the scrollable settings container inside <main>
-    const container =
-      main.querySelector(":scope > div:not([data-csx-ff-wp-frame]) > div:last-child") ||
-      main.querySelector(":scope > div:not([data-csx-ff-wp-frame])") ||
-      main;
-    if (!container || container.children.length === 0) return;
+    const container = findSectionContainer([/^профиль$/i, /^профіль$/i, /^profile$/i]);
+    if (!container) return;
 
     const card = document.createElement("section");
     card.className = "csx-ff-lvl-profile-card";
@@ -437,15 +439,11 @@
   }
 
   function mountProfileExportCard() {
-    if (window.location.hash !== PROFILE_HASH) return;
     const main = document.querySelector("main");
     if (!main || main.querySelector("[data-csx-ff-profile-export]")) return;
 
-    const container =
-      main.querySelector(":scope > div:not([data-csx-ff-wp-frame]) > div:last-child") ||
-      main.querySelector(":scope > div:not([data-csx-ff-wp-frame])") ||
-      main;
-    if (!container || container.children.length === 0) return;
+    const container = findSectionContainer([/^профиль$/i, /^профіль$/i, /^profile$/i]);
+    if (!container) return;
 
     const card = document.createElement("section");
     card.className = "csx-ff-lvl-profile-card";
@@ -553,15 +551,11 @@
   }
 
   function mountMatchroomSoundPack() {
-    if (window.location.hash !== MATCHROOM_HASH) return;
     const main = document.querySelector("main");
     if (!main || main.querySelector("[data-csx-ff-sound-pack]")) return;
 
-    const container =
-      main.querySelector(":scope > div:not([data-csx-ff-wp-frame]) > div:last-child") ||
-      main.querySelector(":scope > div:not([data-csx-ff-wp-frame])") ||
-      main;
-    if (!container || container.children.length === 0) return;
+    const container = findSectionContainer([/^матчрум$/i, /^matchroom$/i]);
+    if (!container) return;
 
     const card = document.createElement("section");
     card.className = "csx-ff-lvl-profile-card";
