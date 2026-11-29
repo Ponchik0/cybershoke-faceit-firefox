@@ -1,7 +1,6 @@
 /**
- * Firefox / Zen updater UI mounted cleanly into CYBERSHOKE popup footer & options sidebar.
- * Relies on semantic HTML anchors (`main footer`, `aside`) rather than build-hashed CSS classes
- * so upstream Chrome Web Store updates keep working without layout breakage.
+ * Minimalist Firefox / Zen update & wallpaper controls integrated into
+ * CYBERSHOKE popup header and options sidebar without touching footer actions.
  */
 (() => {
   const api = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
@@ -12,79 +11,67 @@
 
   const STRINGS = {
     ru: {
-      portTag: "Firefox / Zen",
-      installed: "Установлена",
+      updatesTitle: "Обновления",
+      installed: "Версия",
       latest: "На GitHub",
-      status: "Статус",
-      checking: "Проверка...",
-      upToDate: "Актуальная версия",
+      checked: "Проверка",
+      checking: "Проверяем...",
+      upToDate: "Актуальная",
       updateAvailable: "Доступна v{version}",
-      updateBadge: "Обнова",
+      updateShort: "↑",
       checkError: "Ошибка сети",
-      neverChecked: "Не проверялось",
+      neverChecked: "ещё не было",
       justNow: "только что",
       minAgo: "{n} мин назад",
       hourAgo: "{n} ч назад",
-      checkedAt: "Проверено: {time}",
-      autoSource: "Канал: GitHub + автосборка CWS",
       checkBtn: "Проверить",
-      checkTitle: "Проверить обновления на GitHub",
       installBtn: "Установить v{version}",
       downloadBtn: "Обновить до v{version}",
-      openGithub: "Открыть GitHub",
+      openGithub: "GitHub",
       close: "Закрыть",
-      cwsPrefix: "CWS",
-      wallpaperBtn: "Обои FACEIT · Мастерская"
+      wallpaperBtn: "Обои FACEIT"
     },
     uk: {
-      portTag: "Firefox / Zen",
-      installed: "Встановлено",
+      updatesTitle: "Оновлення",
+      installed: "Версія",
       latest: "На GitHub",
-      status: "Статус",
+      checked: "Перевірка",
       checking: "Перевірка...",
-      upToDate: "Актуальна версія",
+      upToDate: "Актуальна",
       updateAvailable: "Доступна v{version}",
-      updateBadge: "Онова",
+      updateShort: "↑",
       checkError: "Помилка мережі",
-      neverChecked: "Не перевірялось",
+      neverChecked: "ще не було",
       justNow: "щойно",
       minAgo: "{n} хв тому",
       hourAgo: "{n} год тому",
-      checkedAt: "Перевірено: {time}",
-      autoSource: "Канал: GitHub + автосинхронізація CWS",
       checkBtn: "Перевірити",
-      checkTitle: "Перевірити оновлення на GitHub",
       installBtn: "Встановити v{version}",
       downloadBtn: "Оновити до v{version}",
-      openGithub: "Відкрити GitHub",
+      openGithub: "GitHub",
       close: "Закрити",
-      cwsPrefix: "CWS",
-      wallpaperBtn: "Шпалери FACEIT · Майстерня"
+      wallpaperBtn: "Шпалери FACEIT"
     },
     en: {
-      portTag: "Firefox / Zen",
-      installed: "Installed",
+      updatesTitle: "Updates",
+      installed: "Version",
       latest: "On GitHub",
-      status: "Status",
+      checked: "Checked",
       checking: "Checking...",
       upToDate: "Up to date",
       updateAvailable: "v{version} available",
-      updateBadge: "Update",
+      updateShort: "↑",
       checkError: "Network error",
-      neverChecked: "Not checked yet",
+      neverChecked: "never",
       justNow: "just now",
       minAgo: "{n}m ago",
       hourAgo: "{n}h ago",
-      checkedAt: "Checked: {time}",
-      autoSource: "Channel: GitHub + CWS auto-sync",
-      checkBtn: "Check",
-      checkTitle: "Check for updates on GitHub",
+      checkBtn: "Check updates",
       installBtn: "Install v{version}",
       downloadBtn: "Update to v{version}",
-      openGithub: "Open GitHub",
+      openGithub: "GitHub",
       close: "Close",
-      cwsPrefix: "CWS",
-      wallpaperBtn: "FACEIT Wallpapers · Studio"
+      wallpaperBtn: "FACEIT Wallpapers"
     }
   };
 
@@ -152,7 +139,7 @@
     return node;
   }
 
-  function createRefreshIcon(size = 14) {
+  function createRefreshIcon(size = 13) {
     return svgEl(
       "svg",
       {
@@ -191,7 +178,7 @@
     );
   }
 
-  function createCloseIcon(size = 14) {
+  function createCloseIcon(size = 13) {
     return svgEl(
       "svg",
       {
@@ -205,28 +192,6 @@
         "aria-hidden": "true"
       },
       [svgEl("path", { d: "M18 6 6 18" }), svgEl("path", { d: "m6 6 12 12" })]
-    );
-  }
-
-  function createDownloadIcon(size = 14) {
-    return svgEl(
-      "svg",
-      {
-        width: size,
-        height: size,
-        viewBox: "0 0 24 24",
-        fill: "none",
-        stroke: "currentColor",
-        "stroke-width": "2.1",
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        "aria-hidden": "true"
-      },
-      [
-        svgEl("path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }),
-        svgEl("polyline", { points: "7 10 12 15 17 10" }),
-        svgEl("line", { x1: "12", y1: "15", x2: "12", y2: "3" })
-      ]
     );
   }
 
@@ -252,7 +217,7 @@
     );
   }
 
-  const manifestVersion = api.runtime.getManifest()?.version || "1.0.5";
+  const manifestVersion = api.runtime.getManifest()?.version || "1.0.6.1";
   let state = {
     status: "idle",
     currentVersion: manifestVersion,
@@ -270,6 +235,10 @@
   let wpEnabled = false;
   const listeners = new Set();
 
+  function notify() {
+    for (const fn of listeners) fn();
+  }
+
   function openWallpaperStudio() {
     sendMessage("csx-wp-open-studio").catch(() => {
       window.open(api.runtime.getURL("firefox/wallpaper.html"), "_blank", "noopener,noreferrer");
@@ -282,12 +251,8 @@
       wpEnabled = Boolean(res?.csxWpEnabled && res?.csxWpMeta);
       notify();
     } catch {
-      // Ignore storage read errors.
+      // Ignore storage errors.
     }
-  }
-
-  function notify() {
-    for (const fn of listeners) fn();
   }
 
   async function syncLanguageFromSettings() {
@@ -315,7 +280,7 @@
     }
   }
 
-  async function triggerCheck({ openOnUpdate = false } = {}) {
+  async function triggerCheck() {
     if (checking) return;
     checking = true;
     notify();
@@ -323,9 +288,6 @@
       const data = await sendMessage("ff-update-check");
       if (data && typeof data === "object") {
         state = { ...state, ...data };
-        if (openOnUpdate && state.status === "update_available") {
-          popoverOpen = true;
-        }
       }
     } catch (err) {
       state = { ...state, status: "error", error: err?.message || "network_error" };
@@ -346,7 +308,7 @@
     return state.releaseUrl || state.repoUrl;
   }
 
-  function getStatusLabel() {
+  function getStatusText() {
     if (checking) return t("checking");
     if (state.status === "update_available") {
       return t("updateAvailable", { version: state.latestVersion });
@@ -355,271 +317,199 @@
     return t("upToDate");
   }
 
-  function mountPopupWidget() {
-    const footer = document.querySelector("main footer");
-    if (!footer || footer.querySelector("[data-csx-ff-updater]")) return;
-
-    const wrap = document.createElement("div");
-    wrap.className = "csx-ff-footer-wrap";
-    wrap.dataset.csxFfUpdater = "popup";
-
-    // Popover card
-    const popover = document.createElement("div");
-    popover.className = "csx-ff-popover";
-    popover.setAttribute("role", "dialog");
-    popover.setAttribute("aria-label", "Firefox / Zen Update");
-
-    const popHead = document.createElement("div");
-    popHead.className = "csx-ff-pop-head";
-
-    const popTitle = document.createElement("div");
-    popTitle.className = "csx-ff-pop-title";
-    const popTitleText = document.createElement("span");
-    popTitleText.textContent = "CYBERSHOKE";
-    const popTag = document.createElement("span");
-    popTag.className = "csx-ff-tag";
-    popTag.textContent = t("portTag");
-    popTitle.append(popTitleText, popTag);
-
-    const closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "csx-ff-close";
-    closeBtn.setAttribute("aria-label", t("close"));
-    closeBtn.appendChild(createCloseIcon(14));
-    closeBtn.addEventListener("click", () => {
-      popoverOpen = false;
-      render();
-    });
-
-    popHead.append(popTitle, closeBtn);
-
-    const card = document.createElement("div");
-    card.className = "csx-ff-card";
-
-    function makeRow(labelKey) {
-      const row = document.createElement("div");
-      row.className = "csx-ff-row";
-      const label = document.createElement("span");
-      label.className = "csx-ff-row-label";
-      label.textContent = t(labelKey);
-      const val = document.createElement("span");
-      val.className = "csx-ff-row-val";
-      row.append(label, val);
-      return { row, label, val };
-    }
-
-    const rInstalled = makeRow("installed");
-    const rLatest = makeRow("latest");
-    const rStatus = makeRow("status");
-    rStatus.val.classList.add("csx-ff-status-text");
-    card.append(rInstalled.row, rLatest.row, rStatus.row);
-
-    const metaNote = document.createElement("div");
-    metaNote.className = "csx-ff-meta-note";
-    const metaChannel = document.createElement("span");
-    const metaTime = document.createElement("span");
-    metaNote.append(metaChannel, metaTime);
-
-    const actions = document.createElement("div");
-    actions.className = "csx-ff-actions";
-
-    const primaryBtn = document.createElement("button");
-    primaryBtn.type = "button";
-    primaryBtn.className = "csx-ff-btn";
-
-    const recheckBtn = document.createElement("button");
-    recheckBtn.type = "button";
-    recheckBtn.className = "csx-ff-btn csx-ff-btn-icon";
-    recheckBtn.appendChild(createRefreshIcon(14));
-    recheckBtn.addEventListener("click", () => void triggerCheck());
-
-    const githubBtn = document.createElement("button");
-    githubBtn.type = "button";
-    githubBtn.className = "csx-ff-btn csx-ff-btn-icon";
-    githubBtn.appendChild(createGithubIcon(14));
-    githubBtn.addEventListener("click", () => openTargetUrl(state.releaseUrl || state.repoUrl));
-
-    actions.append(primaryBtn, recheckBtn, githubBtn);
-    popover.append(popHead, card, metaNote, actions);
-
-    // Pill inside footer
-    const pill = document.createElement("div");
-    pill.className = "csx-ff-pill";
-
-    const pillMain = document.createElement("button");
-    pillMain.type = "button";
-    pillMain.className = "csx-ff-pill-main";
-    pillMain.setAttribute("aria-haspopup", "dialog");
-    pillMain.addEventListener("click", () => {
-      popoverOpen = !popoverOpen;
-      render();
-    });
-
-    const dot = document.createElement("span");
-    dot.className = "csx-ff-dot";
-
-    const verSpan = document.createElement("span");
-    verSpan.className = "csx-ff-ver";
-
-    const updateBadge = document.createElement("span");
-    updateBadge.className = "csx-ff-badge";
-
-    pillMain.append(dot, verSpan, updateBadge);
-
-    const sep = document.createElement("span");
-    sep.className = "csx-ff-sep";
-    sep.setAttribute("aria-hidden", "true");
-
-    const quickCheckBtn = document.createElement("button");
-    quickCheckBtn.type = "button";
-    quickCheckBtn.className = "csx-ff-check-btn";
-    const quickIcon = createRefreshIcon(13);
-    quickCheckBtn.appendChild(quickIcon);
-    quickCheckBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      void triggerCheck({ openOnUpdate: true });
-    });
-
-    pill.append(pillMain, sep, quickCheckBtn);
-    wrap.append(popover, pill);
-    footer.prepend(wrap);
-
-    primaryBtn.addEventListener("click", () => {
-      if (state.status === "update_available") {
-        openTargetUrl(getInstallUrl());
-      } else {
-        void triggerCheck();
-      }
-    });
-
-    const onOutsideClick = (e) => {
-      if (!wrap.isConnected) {
-        document.removeEventListener("mousedown", onOutsideClick);
-        document.removeEventListener("keydown", onKeyDown);
-        listeners.delete(render);
-        return;
-      }
-      if (popoverOpen && !wrap.contains(e.target)) {
-        popoverOpen = false;
-        render();
-      }
-    };
-    const onKeyDown = (e) => {
-      if (!wrap.isConnected) {
-        document.removeEventListener("mousedown", onOutsideClick);
-        document.removeEventListener("keydown", onKeyDown);
-        listeners.delete(render);
-        return;
-      }
-      if (e.key === "Escape" && popoverOpen) {
-        popoverOpen = false;
-        render();
-        pillMain.focus();
-      }
-    };
-    document.addEventListener("mousedown", onOutsideClick);
-    document.addEventListener("keydown", onKeyDown);
-
-    function render() {
-      const hasUpdate = state.status === "update_available";
-      pill.dataset.status = state.status;
-      dot.dataset.status = state.status;
-      dot.dataset.checking = String(checking);
-
-      verSpan.textContent = `v${state.currentVersion}`;
-      if (hasUpdate) {
-        updateBadge.hidden = false;
-        updateBadge.textContent = t("updateBadge");
-      } else {
-        updateBadge.hidden = true;
-      }
-
-      pillMain.setAttribute("aria-expanded", String(popoverOpen));
-      pillMain.title = `${t("installed")}: v${state.currentVersion} — ${getStatusLabel()}`;
-      quickCheckBtn.disabled = checking;
-      quickCheckBtn.title = t("checkTitle");
-      quickCheckBtn.setAttribute("aria-label", t("checkTitle"));
-      quickIcon.classList.toggle("csx-ff-spin", checking);
-
-      popover.dataset.open = String(popoverOpen);
-      popTag.textContent = t("portTag");
-      closeBtn.setAttribute("aria-label", t("close"));
-
-      rInstalled.label.textContent = t("installed");
-      rInstalled.val.replaceChildren();
-      rInstalled.val.append(document.createTextNode(`v${state.currentVersion}`));
-      if (state.upstreamVersion) {
-        const chip = document.createElement("span");
-        chip.className = "csx-ff-cws-chip";
-        chip.textContent = `${t("cwsPrefix")} ${state.upstreamVersion}`;
-        rInstalled.val.appendChild(chip);
-      }
-
-      rLatest.label.textContent = t("latest");
-      rLatest.val.textContent = `v${state.latestVersion || state.currentVersion}`;
-
-      rStatus.label.textContent = t("status");
-      rStatus.val.dataset.status = checking ? "checking" : state.status;
-      rStatus.val.textContent = getStatusLabel();
-
-      metaChannel.textContent = t("autoSource");
-      metaTime.textContent = t("checkedAt", { time: formatRelativeTime(state.checkedAt) });
-
-      primaryBtn.replaceChildren();
-      if (hasUpdate) {
-        primaryBtn.className = "csx-ff-btn csx-ff-btn-primary";
-        primaryBtn.disabled = checking;
-        primaryBtn.appendChild(createDownloadIcon(13));
-        const label = state.signed === true
-          ? t("installBtn", { version: state.latestVersion })
-          : t("downloadBtn", { version: state.latestVersion });
-        primaryBtn.appendChild(document.createTextNode(label));
-        recheckBtn.hidden = false;
-      } else {
-        primaryBtn.className = "csx-ff-btn csx-ff-btn-secondary";
-        primaryBtn.disabled = checking;
-        const icon = createRefreshIcon(13);
-        if (checking) icon.classList.add("csx-ff-spin");
-        primaryBtn.appendChild(icon);
-        primaryBtn.appendChild(document.createTextNode(checking ? t("checking") : t("checkBtn")));
-        recheckBtn.hidden = true;
-      }
-
-      recheckBtn.disabled = checking;
-      recheckBtn.title = t("checkTitle");
-      recheckBtn.setAttribute("aria-label", t("checkTitle"));
-      recheckBtn.firstElementChild?.classList.toggle("csx-ff-spin", checking);
-
-      githubBtn.title = t("openGithub");
-      githubBtn.setAttribute("aria-label", t("openGithub"));
-    }
-
-    listeners.add(render);
-    render();
-  }
-
-  function mountPopupWallpaperButton() {
+  function mountPopupHeaderControls() {
     const header = document.querySelector("main header");
-    if (!header || header.querySelector("[data-csx-ff-wp-btn]")) return;
+    if (!header) return;
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "csx-ff-wp-header-btn";
-    btn.dataset.csxFfWpBtn = "1";
-    btn.appendChild(createWallpaperIcon(19));
-    btn.addEventListener("click", openWallpaperStudio);
+    // 1. Minimalist version button right beside the CYBERSHOKE logo (keeps footer untouched)
+    const logoSpan = header.firstElementChild;
+    if (logoSpan && !header.querySelector("[data-csx-ff-ver]")) {
+      const verWrap = document.createElement("div");
+      verWrap.className = "csx-ff-ver-wrap";
+      verWrap.dataset.csxFfVer = "1";
 
-    const logoAnchor = header.firstElementChild;
-    if (logoAnchor) logoAnchor.after(btn);
-    else header.prepend(btn);
+      const verBtn = document.createElement("button");
+      verBtn.type = "button";
+      verBtn.className = "csx-ff-ver-btn";
+      verBtn.setAttribute("aria-haspopup", "dialog");
+      verBtn.addEventListener("click", () => {
+        popoverOpen = !popoverOpen;
+        render();
+      });
 
-    const renderWpBtn = () => {
-      btn.dataset.active = String(wpEnabled);
-      btn.title = t("wallpaperBtn");
-      btn.setAttribute("aria-label", t("wallpaperBtn"));
-    };
-    listeners.add(renderWpBtn);
-    renderWpBtn();
+      const popover = document.createElement("div");
+      popover.className = "csx-ff-popover";
+      popover.setAttribute("role", "dialog");
+
+      const head = document.createElement("div");
+      head.className = "csx-ff-pop-head";
+      const title = document.createElement("span");
+      title.className = "csx-ff-pop-title";
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "csx-ff-close";
+      closeBtn.appendChild(createCloseIcon(13));
+      closeBtn.addEventListener("click", () => {
+        popoverOpen = false;
+        render();
+      });
+      head.append(title, closeBtn);
+
+      const rows = document.createElement("div");
+      rows.className = "csx-ff-rows";
+
+      function makeRow() {
+        const row = document.createElement("div");
+        row.className = "csx-ff-row";
+        const label = document.createElement("span");
+        label.className = "csx-ff-row-label";
+        const val = document.createElement("span");
+        val.className = "csx-ff-row-val";
+        row.append(label, val);
+        rows.appendChild(row);
+        return { label, val };
+      }
+
+      const rInstalled = makeRow();
+      const rLatest = makeRow();
+      const rChecked = makeRow();
+
+      const actions = document.createElement("div");
+      actions.className = "csx-ff-actions";
+
+      const primaryBtn = document.createElement("button");
+      primaryBtn.type = "button";
+
+      const recheckBtn = document.createElement("button");
+      recheckBtn.type = "button";
+      recheckBtn.className = "csx-ff-btn csx-ff-btn-icon";
+      recheckBtn.appendChild(createRefreshIcon(13));
+      recheckBtn.addEventListener("click", () => void triggerCheck());
+
+      const githubBtn = document.createElement("button");
+      githubBtn.type = "button";
+      githubBtn.className = "csx-ff-btn csx-ff-btn-icon";
+      githubBtn.appendChild(createGithubIcon(13));
+      githubBtn.addEventListener("click", () => openTargetUrl(state.releaseUrl || state.repoUrl));
+
+      actions.append(primaryBtn, recheckBtn, githubBtn);
+      popover.append(head, rows, actions);
+      verWrap.append(verBtn, popover);
+      logoSpan.appendChild(verWrap);
+
+      primaryBtn.addEventListener("click", () => {
+        if (state.status === "update_available") {
+          openTargetUrl(getInstallUrl());
+        } else {
+          void triggerCheck();
+        }
+      });
+
+      const onOutsideClick = (e) => {
+        if (!verWrap.isConnected) {
+          document.removeEventListener("mousedown", onOutsideClick);
+          document.removeEventListener("keydown", onKeyDown);
+          listeners.delete(render);
+          return;
+        }
+        if (popoverOpen && !verWrap.contains(e.target)) {
+          popoverOpen = false;
+          render();
+        }
+      };
+      const onKeyDown = (e) => {
+        if (!verWrap.isConnected) {
+          document.removeEventListener("mousedown", onOutsideClick);
+          document.removeEventListener("keydown", onKeyDown);
+          listeners.delete(render);
+          return;
+        }
+        if (e.key === "Escape" && popoverOpen) {
+          popoverOpen = false;
+          render();
+          verBtn.focus();
+        }
+      };
+      document.addEventListener("mousedown", onOutsideClick);
+      document.addEventListener("keydown", onKeyDown);
+
+      function render() {
+        const hasUpdate = state.status === "update_available";
+        verBtn.dataset.status = state.status;
+        verBtn.setAttribute("aria-expanded", String(popoverOpen));
+        verBtn.textContent = hasUpdate
+          ? `v${state.currentVersion} · ${t("updateShort")}`
+          : `v${state.currentVersion}`;
+        verBtn.title = `${t("updatesTitle")}: ${getStatusText()}`;
+
+        popover.dataset.open = String(popoverOpen);
+        title.textContent = t("updatesTitle");
+        closeBtn.setAttribute("aria-label", t("close"));
+
+        rInstalled.label.textContent = t("installed");
+        rInstalled.val.textContent = `v${state.currentVersion}`;
+
+        rLatest.label.textContent = t("latest");
+        rLatest.val.dataset.status = state.status;
+        rLatest.val.textContent = `v${state.latestVersion || state.currentVersion}`;
+
+        rChecked.label.textContent = t("checked");
+        rChecked.val.dataset.status = checking ? "checking" : state.status;
+        rChecked.val.textContent = checking
+          ? t("checking")
+          : state.status === "error"
+            ? t("checkError")
+            : formatRelativeTime(state.checkedAt);
+
+        primaryBtn.replaceChildren();
+        if (hasUpdate) {
+          primaryBtn.className = "csx-ff-btn csx-ff-btn-primary";
+          primaryBtn.disabled = checking;
+          const label =
+            state.signed === true
+              ? t("installBtn", { version: state.latestVersion })
+              : t("downloadBtn", { version: state.latestVersion });
+          primaryBtn.textContent = label;
+          recheckBtn.hidden = false;
+        } else {
+          primaryBtn.className = "csx-ff-btn csx-ff-btn-secondary";
+          primaryBtn.disabled = checking;
+          const icon = createRefreshIcon(13);
+          if (checking) icon.classList.add("csx-ff-spin");
+          primaryBtn.append(icon, document.createTextNode(checking ? t("checking") : t("checkBtn")));
+          recheckBtn.hidden = true;
+        }
+
+        recheckBtn.disabled = checking;
+        recheckBtn.firstElementChild?.classList.toggle("csx-ff-spin", checking);
+        githubBtn.title = t("openGithub");
+        githubBtn.setAttribute("aria-label", t("openGithub"));
+      }
+
+      listeners.add(render);
+      render();
+    }
+
+    // 2. Wallpaper Studio icon button beside Notes & Side-panel buttons
+    if (!header.querySelector("[data-csx-ff-wp-btn]")) {
+      const wpBtn = document.createElement("button");
+      wpBtn.type = "button";
+      wpBtn.className = "csx-ff-wp-header-btn";
+      wpBtn.dataset.csxFfWpBtn = "1";
+      wpBtn.appendChild(createWallpaperIcon(19));
+      wpBtn.addEventListener("click", openWallpaperStudio);
+
+      if (logoSpan) logoSpan.after(wpBtn);
+      else header.prepend(wpBtn);
+
+      const renderWp = () => {
+        wpBtn.dataset.active = String(wpEnabled);
+        wpBtn.title = t("wallpaperBtn");
+        wpBtn.setAttribute("aria-label", t("wallpaperBtn"));
+      };
+      listeners.add(renderWp);
+      renderWp();
+    }
   }
 
   function mountOptionsWidget() {
@@ -634,33 +524,19 @@
     const wpLabel = document.createElement("span");
     wpBtn.append(wpIcon, wpLabel);
     wpBtn.addEventListener("click", openWallpaperStudio);
-    versionBox.appendChild(wpBtn);
 
-    const card = document.createElement("div");
-    card.className = "csx-ff-options-card";
-    card.dataset.csxFfUpdater = "options";
+    const block = document.createElement("div");
+    block.className = "csx-ff-options-block";
+    block.dataset.csxFfUpdater = "options";
 
-    const head = document.createElement("div");
-    head.className = "csx-ff-opt-head";
-
-    const statusWrap = document.createElement("span");
-    statusWrap.className = "csx-ff-opt-status";
-    const dot = document.createElement("span");
-    dot.className = "csx-ff-dot";
-    const statusText = document.createElement("span");
-    statusText.className = "csx-ff-status-text";
-    statusWrap.append(dot, statusText);
-
-    const timeSpan = document.createElement("span");
-    timeSpan.className = "csx-ff-opt-time";
-    head.append(statusWrap, timeSpan);
+    const metaLine = document.createElement("div");
+    metaLine.className = "csx-ff-opt-meta";
 
     const actions = document.createElement("div");
     actions.className = "csx-ff-opt-actions";
 
     const actionBtn = document.createElement("button");
     actionBtn.type = "button";
-    actionBtn.className = "csx-ff-opt-btn";
 
     const recheckBtn = document.createElement("button");
     recheckBtn.type = "button";
@@ -675,8 +551,8 @@
     ghBtn.addEventListener("click", () => openTargetUrl(state.releaseUrl || state.repoUrl));
 
     actions.append(actionBtn, recheckBtn, ghBtn);
-    card.append(head, actions);
-    versionBox.appendChild(card);
+    block.append(metaLine, actions);
+    versionBox.append(block, wpBtn);
 
     actionBtn.addEventListener("click", () => {
       if (state.status === "update_available") {
@@ -688,34 +564,36 @@
 
     function render() {
       const hasUpdate = state.status === "update_available";
-      dot.dataset.status = state.status;
-      dot.dataset.checking = String(checking);
-      statusText.dataset.status = checking ? "checking" : state.status;
-      statusText.textContent = getStatusLabel();
-      timeSpan.textContent = formatRelativeTime(state.checkedAt);
+      metaLine.dataset.status = checking ? "checking" : state.status;
+      metaLine.textContent = checking
+        ? t("checking")
+        : hasUpdate
+          ? t("updateAvailable", { version: state.latestVersion })
+          : state.status === "error"
+            ? t("checkError")
+            : `${t("upToDate")} · ${formatRelativeTime(state.checkedAt)}`;
 
       actionBtn.replaceChildren();
       if (hasUpdate) {
         actionBtn.className = "csx-ff-opt-btn csx-ff-opt-btn--install";
         actionBtn.disabled = checking;
-        actionBtn.appendChild(createDownloadIcon(13));
-        const label = state.signed === true
-          ? t("installBtn", { version: state.latestVersion })
-          : t("downloadBtn", { version: state.latestVersion });
-        actionBtn.appendChild(document.createTextNode(label));
+        const label =
+          state.signed === true
+            ? t("installBtn", { version: state.latestVersion })
+            : t("downloadBtn", { version: state.latestVersion });
+        actionBtn.textContent = label;
         recheckBtn.hidden = false;
       } else {
         actionBtn.className = "csx-ff-opt-btn csx-ff-opt-btn--check";
         actionBtn.disabled = checking;
         const icon = createRefreshIcon(13);
         if (checking) icon.classList.add("csx-ff-spin");
-        actionBtn.appendChild(icon);
-        actionBtn.appendChild(document.createTextNode(checking ? t("checking") : t("checkBtn")));
+        actionBtn.append(icon, document.createTextNode(checking ? t("checking") : t("checkBtn")));
         recheckBtn.hidden = true;
       }
 
       recheckBtn.disabled = checking;
-      recheckBtn.title = t("checkTitle");
+      recheckBtn.title = t("checkBtn");
       recheckBtn.firstElementChild?.classList.toggle("csx-ff-spin", checking);
       ghBtn.title = t("openGithub");
       wpLabel.textContent = t("wallpaperBtn");
@@ -735,12 +613,8 @@
         notify();
       }
     }
-    if (isPopupPage) {
-      mountPopupWidget();
-      mountPopupWallpaperButton();
-    } else {
-      mountOptionsWidget();
-    }
+    if (isPopupPage) mountPopupHeaderControls();
+    else mountOptionsWidget();
   }
 
   const root = document.getElementById("root") || document.body;

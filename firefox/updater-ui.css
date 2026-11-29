@@ -1,195 +1,117 @@
-/* CYBERSHOKE Firefox / Zen Auto-Update UI
- * Matches the native dark slate (#11141c / #131821 / #161b25) & cobalt (#6080ff) design tokens.
- */
+/* Minimalist CYBERSHOKE-native styles for popup & options integration */
 
-.csx-ff-footer-wrap {
+[hidden] {
+  display: none !important;
+}
+
+/* Header version trigger placed cleanly beside logo */
+.csx-ff-ver-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
-  flex: 0 1 auto;
-  min-width: 0;
+  align-self: center;
+  flex-shrink: 0;
+  margin-left: 6px;
   font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 
-.csx-ff-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 3px 4px 3px 0;
-  border-radius: 6px;
-  background: rgba(145, 175, 253, 0.07);
-  border: 1px solid rgba(104, 117, 161, 0.2);
-  color: #d3ddeb;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
-  min-width: 0;
-}
-
-.csx-ff-pill:hover {
-  background: rgba(145, 175, 253, 0.11);
-  border-color: rgba(145, 175, 253, 0.3);
-}
-
-.csx-ff-pill[data-status="update_available"] {
-  background: rgba(96, 128, 255, 0.14);
-  border-color: rgba(96, 128, 255, 0.45);
-}
-
-.csx-ff-pill[data-status="update_available"]:hover {
-  background: rgba(96, 128, 255, 0.2);
-  border-color: rgba(122, 147, 255, 0.65);
-}
-
-.csx-ff-pill-main {
+.csx-ff-ver-btn {
   appearance: none;
-  background: transparent;
   border: 0;
-  margin: 0;
-  padding: 0 8px 0 10px;
-  height: 100%;
+  background: transparent;
+  color: #778597;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: inherit;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1;
+  gap: 5px;
   cursor: pointer;
-  min-width: 0;
-  border-radius: 5px 0 0 5px;
-  transition: transform 0.12s ease, opacity 0.16s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.csx-ff-pill-main:active {
-  transform: scale(0.97);
+.csx-ff-ver-btn:hover {
+  background: rgba(145, 175, 253, 0.09);
+  color: #d3ddeb;
 }
 
-.csx-ff-pill-main:focus-visible,
-.csx-ff-check-btn:focus-visible,
+.csx-ff-ver-btn[data-status="update_available"] {
+  background: rgba(96, 128, 255, 0.14);
+  color: #8fa5ff;
+}
+
+.csx-ff-ver-btn[data-status="update_available"]:hover {
+  background: rgba(96, 128, 255, 0.22);
+  color: #c2d0ff;
+}
+
+.csx-ff-ver-btn:focus-visible,
+.csx-ff-wp-header-btn:focus-visible,
 .csx-ff-btn:focus-visible,
 .csx-ff-close:focus-visible,
-.csx-ff-opt-btn:focus-visible {
+.csx-ff-opt-btn:focus-visible,
+.csx-ff-wp-opt-btn:focus-visible {
   outline: 2px solid #6080ff;
   outline-offset: 2px;
 }
 
-.csx-ff-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  flex: none;
-  background: #778597;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.csx-ff-dot[data-status="up_to_date"] {
-  background: #5cd48b;
-  box-shadow: 0 0 8px rgba(92, 212, 139, 0.45);
-}
-
-.csx-ff-dot[data-status="update_available"] {
-  background: #6080ff;
-  box-shadow: 0 0 10px rgba(96, 128, 255, 0.8);
-  animation: csx-ff-pulse 1.8s ease-in-out infinite;
-}
-
-.csx-ff-dot[data-status="error"] {
-  background: #fdb510;
-  box-shadow: 0 0 8px rgba(253, 181, 16, 0.45);
-}
-
-.csx-ff-dot[data-checking="true"] {
-  background: #8fa5ff;
-  animation: csx-ff-pulse 0.9s ease-in-out infinite;
-}
-
-.csx-ff-ver {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  letter-spacing: 0.01em;
-}
-
-.csx-ff-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #6080ff;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.csx-ff-sep {
-  width: 1px;
-  height: 16px;
-  background: rgba(104, 117, 161, 0.22);
-  flex: none;
-}
-
-.csx-ff-check-btn {
+/* Header Wallpaper button matching native .q1hpmib icon buttons */
+.csx-ff-wp-header-btn {
   appearance: none;
   background: transparent;
   border: 0;
-  width: 28px;
-  height: 28px;
-  margin-left: 2px;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border-radius: 4px;
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #9fb1c9;
+  color: #576390;
   cursor: pointer;
-  flex: none;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.csx-ff-check-btn:hover:not(:disabled) {
-  background: rgba(145, 175, 253, 0.14);
+.csx-ff-wp-header-btn:hover {
+  background: rgba(145, 175, 253, 0.1);
   color: #d3ddeb;
 }
 
-.csx-ff-check-btn:active:not(:disabled) {
-  transform: scale(0.92);
+.csx-ff-wp-header-btn[data-active="true"] {
+  background: rgba(96, 128, 255, 0.12);
+  color: #6080ff;
 }
 
-.csx-ff-check-btn:disabled {
-  opacity: 0.7;
-  cursor: default;
-}
-
-.csx-ff-spin {
-  animation: csx-ff-rotate 0.85s linear infinite;
-}
-
-/* Popover card anchored cleanly above footer */
+/* Clean minimalist update popover anchored below header */
 .csx-ff-popover {
   position: absolute;
   left: 0;
-  bottom: calc(100% + 10px);
-  width: 296px;
+  top: calc(100% + 8px);
+  width: 256px;
   max-width: calc(100vw - 32px);
   padding: 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #161b25;
-  border: 1px solid rgba(104, 117, 161, 0.28);
-  box-shadow: 0 18px 36px rgba(5, 8, 15, 0.78), 0 0 0 1px rgba(145, 175, 253, 0.06);
+  border: 1px solid rgba(104, 117, 161, 0.22);
+  box-shadow: 0 16px 28px rgba(8, 11, 17, 0.65);
   color: #d3ddeb;
-  z-index: 60;
+  z-index: 80;
   opacity: 0;
-  transform: translateY(6px) scale(0.98);
-  transform-origin: bottom left;
+  transform: translateY(-4px);
   pointer-events: none;
-  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .csx-ff-popover[data-open="true"] {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
   pointer-events: auto;
 }
 
@@ -197,29 +119,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
   margin-bottom: 10px;
 }
 
 .csx-ff-pop-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #d3ddeb;
-}
-
-.csx-ff-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(96, 128, 255, 0.16);
-  color: #8fa5ff;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  color: #d3ddeb;
 }
 
 .csx-ff-close {
@@ -235,22 +141,19 @@
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .csx-ff-close:hover {
-  background: rgba(145, 175, 253, 0.12);
+  background: rgba(145, 175, 253, 0.1);
   color: #d3ddeb;
 }
 
-.csx-ff-card {
-  background: #11141c;
-  border: 1px solid rgba(104, 117, 161, 0.18);
-  border-radius: 8px;
-  padding: 10px 11px;
+.csx-ff-rows {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(104, 117, 161, 0.16);
 }
 
 .csx-ff-row {
@@ -270,41 +173,14 @@
   color: #d3ddeb;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
-.csx-ff-cws-chip {
-  font-size: 10.5px;
-  color: #9fb1c9;
-  background: rgba(145, 175, 253, 0.08);
-  border-radius: 4px;
-  padding: 1px 5px;
-}
-
-.csx-ff-status-text[data-status="up_to_date"] {
-  color: #5cd48b;
-}
-
-.csx-ff-status-text[data-status="update_available"] {
+.csx-ff-row-val[data-status="update_available"] {
   color: #8fa5ff;
-  font-weight: 600;
 }
 
-.csx-ff-status-text[data-status="error"] {
-  color: #fdb510;
-}
-
-.csx-ff-meta-note {
-  margin-top: 8px;
-  font-size: 11px;
-  line-height: 1.35;
-  color: #778597;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.csx-ff-row-val[data-status="error"] {
+  color: #eb645d;
 }
 
 .csx-ff-actions {
@@ -328,15 +204,11 @@
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  transition: background-color 0.15s ease, filter 0.15s ease, transform 0.12s ease;
-}
-
-.csx-ff-btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .csx-ff-btn:disabled {
-  opacity: 0.65;
+  opacity: 0.6;
   cursor: default;
 }
 
@@ -373,40 +245,27 @@
   color: #d3ddeb;
 }
 
-/* Options page sidebar integration */
-.csx-ff-options-card {
-  margin-top: 10px;
-  padding: 10px;
-  border-radius: 8px;
-  background: #131821;
-  border: 1px solid rgba(104, 117, 161, 0.2);
+/* Options sidebar minimalist controls (matches .q234n85 & .qor7mrx) */
+.csx-ff-options-block {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-top: 6px;
   font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 
-.csx-ff-opt-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 11.5px;
-  line-height: 1.3;
-  color: #9fb1c9;
-}
-
-.csx-ff-opt-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 500;
-  min-width: 0;
-}
-
-.csx-ff-opt-time {
-  font-size: 11px;
+.csx-ff-opt-meta {
+  font-size: 12px;
+  line-height: 1.35;
   color: #778597;
+}
+
+.csx-ff-opt-meta[data-status="update_available"] {
+  color: #8fa5ff;
+}
+
+.csx-ff-opt-meta[data-status="error"] {
+  color: #eb645d;
 }
 
 .csx-ff-opt-actions {
@@ -419,36 +278,32 @@
   appearance: none;
   border: 0;
   height: 30px;
-  padding: 0 10px;
+  padding: 0 11px;
   border-radius: 6px;
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.12s ease;
-}
-
-.csx-ff-opt-btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .csx-ff-opt-btn:disabled {
-  opacity: 0.65;
+  opacity: 0.6;
   cursor: default;
 }
 
 .csx-ff-opt-btn--check {
   flex: 1 1 auto;
-  background: rgba(145, 175, 253, 0.1);
+  background: rgba(145, 175, 253, 0.08);
   color: #d3ddeb;
 }
 
 .csx-ff-opt-btn--check:hover:not(:disabled) {
-  background: rgba(145, 175, 253, 0.18);
+  background: rgba(145, 175, 253, 0.15);
 }
 
 .csx-ff-opt-btn--install {
@@ -470,105 +325,41 @@
 }
 
 .csx-ff-opt-btn--gh:hover {
-  background: rgba(145, 175, 253, 0.16);
+  background: rgba(145, 175, 253, 0.15);
   color: #d3ddeb;
-}
-
-/* Popup Header Wallpaper Button & Options Studio Button */
-.csx-ff-wp-header-btn {
-  appearance: none;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #576390;
-  cursor: pointer;
-  position: relative;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
-}
-
-.csx-ff-wp-header-btn:hover {
-  background: rgba(145, 175, 253, 0.12);
-  color: #d3ddeb;
-}
-
-.csx-ff-wp-header-btn:active {
-  transform: scale(0.94);
-}
-
-.csx-ff-wp-header-btn[data-active="true"] {
-  background: rgba(96, 128, 255, 0.14);
-  color: #6080ff;
-}
-
-.csx-ff-wp-header-btn[data-active="true"]::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #5cd48b;
-  box-shadow: 0 0 6px rgba(92, 212, 139, 0.75);
-}
-
-.csx-ff-wp-header-btn:focus-visible,
-.csx-ff-wp-opt-btn:focus-visible {
-  outline: 2px solid #6080ff;
-  outline-offset: 2px;
 }
 
 .csx-ff-wp-opt-btn {
   appearance: none;
-  border: 1px solid rgba(96, 128, 255, 0.35);
-  background: rgba(96, 128, 255, 0.12);
-  color: #c7d4ff;
+  border: 0;
+  background: rgba(145, 175, 253, 0.08);
+  color: #d3ddeb;
   height: 32px;
-  padding: 0 10px;
-  border-radius: 7px;
+  padding: 0 12px;
+  border-radius: 6px;
   font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   cursor: pointer;
-  margin-top: 8px;
   width: 100%;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  margin-top: 10px;
+  transition: background-color 0.15s ease;
 }
 
 .csx-ff-wp-opt-btn:hover {
-  background: rgba(96, 128, 255, 0.22);
-  border-color: rgba(122, 147, 255, 0.55);
-  color: #ffffff;
+  background: rgba(145, 175, 253, 0.15);
 }
 
-.csx-ff-wp-opt-btn:active {
-  transform: scale(0.98);
+.csx-ff-spin {
+  animation: csx-ff-rotate 0.85s linear infinite;
 }
 
 @keyframes csx-ff-rotate {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes csx-ff-pulse {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(0.86);
   }
 }
